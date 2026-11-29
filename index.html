@@ -1435,7 +1435,7 @@ function IC(n,c){return '<svg class="ic'+(c?' '+c:'')+'" aria-hidden="true"><use
 <section class="office-section" id="officeSectionProcraft">
 <h3>Імпорт товарів Procraft (XML-фід)</h3>
 <div class="office-ad-box">
-  <div class="office-note">Встав посилання на XML-файл Procraft і натисни одну з кнопок: <b>«Імпортувати товари»</b> додасть нові товари й оновить ціни, а <b>«Лише ціни»</b> тільки підтягне актуальні ціни вже доданих товарів, нічого нового не додаючи. Товари шукаються за артикулом (vendorCode), дублів не буде. Твої знижки й хіти не змінюються.</div>
+  <div class="office-note">Встав посилання на XML-файл Procraft і натисни одну з кнопок: <b>«Імпортувати товари»</b> додасть нові товари й оновить ціни, а <b>«Лише ціни»</b> тільки підтягне актуальні ціни вже доданих товарів, нічого нового не додаючи. Товари шукаються за артикулом (vendorCode), дублів не буде. Якщо в файлі є знижка (стара ціна oldprice), вона переноситься на сайт з тим самим відсотком. Твої власні знижки й хіти не змінюються.</div>
   <div class="office-grid">
     <div class="office-field office-full"><label>Посилання на файл Procraft (https://…)</label><input type="url" id="pcUrl" placeholder="https://…/feed.xml" autocomplete="off"></div>
     <div class="office-field"><label>Націнка до ціни Procraft, %</label><input type="number" id="pcMarkup" value="0" min="-50" max="300" step="0.5" oninput="pcRefreshPlan()"></div>
@@ -3309,7 +3309,7 @@ async function pcUrlRun(mode){
     await window.insortApi('PUT','/api/admin/feed',{url,enabled:auto>0,intervalHours:auto||6,markup,maxPhotos:parseInt($('pcPhotos').value)||5,maxParams:parseInt($('pcParams').value)||0,maxDesc:parseInt($('pcDescMax').value)||0,updatePrices:true,addUnavailable:$('pcUnavailable').checked});
     const r=await window.insortApi('POST','/api/admin/feed/run',{url,mode,markup});
     st.style.color='';
-    st.innerHTML=(mode==='prices'?'Ціни оновлено: <b>'+r.updated+'</b> товарів.':'Готово: додано нових <b>'+r.added+'</b>, оновлено цін <b>'+r.updated+'</b>.')+' У файлі було '+r.total+' позицій, пропущено '+r.skipped+'.'+(r.errors&&r.errors.length?'<br>Помилки: '+esc(r.errors.join('; ')):'')+'<br><button type="button" class="big-btn" style="margin-top:8px" onclick="location.reload()">Показати зміни</button>';
+    st.innerHTML=(mode==='prices'?'Ціни оновлено: <b>'+r.updated+'</b> товарів.':'Готово: додано нових <b>'+r.added+'</b>, оновлено цін <b>'+r.updated+'</b>.')+(r.discounts?' Зі знижкою з файлу: <b>'+r.discounts+'</b>.':'')+' У файлі було '+r.total+' позицій, пропущено '+r.skipped+'.'+(r.errors&&r.errors.length?'<br>Помилки: '+esc(r.errors.join('; ')):'')+'<br><button type="button" class="big-btn" style="margin-top:8px" onclick="location.reload()">Показати зміни</button>';
     showToast(mode==='prices'?'Ціни оновлено':'Імпорт завершено');
   }catch(e){st.style.color='#b00000';st.textContent='Не вийшло: '+(e&&e.message||e)}
   b1.disabled=b2.disabled=false;
