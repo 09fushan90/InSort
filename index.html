@@ -60,6 +60,7 @@ window.INSORT_ENGINE_URL = 'https://insort-engine.onrender.com';
       });
   }
 
+  window.insortApi = api;
   /* ---------- товари: двигун -> формат сайту ---------- */
   function toSite(p) {
     var o = {}; for (var k in p) o[k] = p[k];
@@ -1434,21 +1435,29 @@ function IC(n,c){return '<svg class="ic'+(c?' '+c:'')+'" aria-hidden="true"><use
 <section class="office-section" id="officeSectionProcraft">
 <h3>Імпорт товарів Procraft (XML-фід)</h3>
 <div class="office-ad-box">
-  <div class="office-note">Завантаж XML-файл від Procraft. Я покажу, скільки товарів буде додано й скільки цін оновлено, і тільки після підтвердження запишу в базу. Твої власні товари, знижки й хіти не змінюються. Товари шукаються за артикулом (vendorCode), тому повторний імпорт нового фіду лише оновить ціни й додасть нові товари, без дублів.</div>
+  <div class="office-note">Встав посилання на XML-файл Procraft і натисни одну з кнопок: <b>«Імпортувати товари»</b> додасть нові товари й оновить ціни, а <b>«Лише ціни»</b> тільки підтягне актуальні ціни вже доданих товарів, нічого нового не додаючи. Товари шукаються за артикулом (vendorCode), дублів не буде. Твої знижки й хіти не змінюються.</div>
   <div class="office-grid">
-    <div class="office-field office-full"><label>XML-файл фіду</label><input type="file" id="pcFile" accept=".xml,text/xml,application/xml" onchange="pcLoadFile(this)"></div>
+    <div class="office-field office-full"><label>Посилання на файл Procraft (https://…)</label><input type="url" id="pcUrl" placeholder="https://…/feed.xml" autocomplete="off"></div>
     <div class="office-field"><label>Націнка до ціни Procraft, %</label><input type="number" id="pcMarkup" value="0" min="-50" max="300" step="0.5" oninput="pcRefreshPlan()"></div>
+    <div class="office-field"><label>Авто-оновлення</label><select id="pcAuto"><option value="0">Вимкнено</option><option value="1">Щогодини</option><option value="6">Кожні 6 годин</option><option value="24">Раз на добу</option></select></div>
     <div class="office-field"><label>Макс. довжина опису, символів</label><input type="number" id="pcDescMax" value="700" min="0" max="5000" step="50" oninput="pcRefreshPlan()"></div>
     <div class="office-field"><label>Фото на товар (макс. 6)</label><input type="number" id="pcPhotos" value="5" min="1" max="6" oninput="pcRefreshPlan()"></div>
     <div class="office-field"><label>Рядків характеристик у описі</label><input type="number" id="pcParams" value="8" min="0" max="40" oninput="pcRefreshPlan()"></div>
+    <div class="office-field"><label style="display:flex;gap:10px;align-items:center;margin-top:28px"><input type="checkbox" id="pcUnavailable" onchange="pcRefreshPlan()"> Додавати й товари, яких немає в наявності</label></div>
+  </div>
+  <div class="office-actions"><button type="button" class="big-btn primary" id="pcUrlAll" onclick="pcUrlRun('all')">Імпортувати товари</button><button type="button" class="big-btn" id="pcUrlPrices" onclick="pcUrlRun('prices')">Лише ціни</button></div>
+  <div id="pcUrlStatus" style="margin:10px 0 18px;font-weight:850;line-height:1.5"></div>
+  <details style="margin-top:6px"><summary style="cursor:pointer;font-weight:900;margin-bottom:10px">Або завантажити файл з комп’ютера</summary>
+  <div class="office-grid">
+    <div class="office-field office-full"><label>XML-файл фіду</label><input type="file" id="pcFile" accept=".xml,text/xml,application/xml" onchange="pcLoadFile(this)"></div>
     <div class="office-field office-full"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="pcUpdatePrices" checked onchange="pcRefreshPlan()"> Оновлювати ціни вже доданих товарів Procraft</label></div>
-    <div class="office-field office-full"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="pcUnavailable" onchange="pcRefreshPlan()"> Додавати також товари, яких немає в наявності</label></div>
   </div>
   <div id="pcSummary" style="margin:14px 0;font-weight:850;line-height:1.5"></div>
   <div class="office-list" id="pcPreview" style="display:none"></div>
   <div class="office-actions"><button type="button" class="big-btn primary" id="pcRunBtn" onclick="pcRunImport()" disabled>Імпортувати в базу</button></div>
   <div id="pcProgress" style="display:none;height:10px;border-radius:99px;background:#e2e8e4;overflow:hidden"><div id="pcBar" style="height:100%;width:0;background:var(--green);transition:width .2s"></div></div>
   <div id="pcStatus" style="margin-top:8px;font-weight:850"></div>
+  </details>
 </div>
 </section>
 <section class="office-section" id="officeSectionAds">
@@ -3288,7 +3297,32 @@ async function pcRunImport(){
     showInfo('Помилка імпорту',(e&&e.code==='PERMISSION_DENIED')?'Сервер заборонив запис. Увійди в адмін-акаунт і перевір правила бази для catalog/products.':'Імпорт зупинився: '+(e&&e.message||e)+'. Частина товарів могла встигнути записатися — повторний імпорт не створить дублів.');
   }
 }
+
+async function pcUrlRun(mode){
+  if(!isAdminUser())return showInfo('Немає доступу','Імпорт доступний лише адміністратору.');
+  const url=($('pcUrl').value||'').trim(),st=$('pcUrlStatus');
+  if(!/^https?:\/\//i.test(url)){st.style.color='#b00000';st.textContent='Встав посилання на файл (має починатися з https://).';return}
+  if(mode==='all'&&!confirm('Додати нові товари з файлу й оновити ціни?'))return;
+  const b1=$('pcUrlAll'),b2=$('pcUrlPrices');b1.disabled=b2.disabled=true;st.style.color='';st.textContent='Завантажую файл і обробляю… це може тривати до пів хвилини.';
+  const markup=toNum($('pcMarkup').value)||0,auto=+$('pcAuto').value||0;
+  try{
+    await window.insortApi('PUT','/api/admin/feed',{url,enabled:auto>0,intervalHours:auto||6,markup,maxPhotos:parseInt($('pcPhotos').value)||5,maxParams:parseInt($('pcParams').value)||0,maxDesc:parseInt($('pcDescMax').value)||0,updatePrices:true,addUnavailable:$('pcUnavailable').checked});
+    const r=await window.insortApi('POST','/api/admin/feed/run',{url,mode,markup});
+    st.style.color='';
+    st.innerHTML=(mode==='prices'?'Ціни оновлено: <b>'+r.updated+'</b> товарів.':'Готово: додано нових <b>'+r.added+'</b>, оновлено цін <b>'+r.updated+'</b>.')+' У файлі було '+r.total+' позицій, пропущено '+r.skipped+'.'+(r.errors&&r.errors.length?'<br>Помилки: '+esc(r.errors.join('; ')):'')+'<br><button type="button" class="big-btn" style="margin-top:8px" onclick="location.reload()">Показати зміни</button>';
+    showToast(mode==='prices'?'Ціни оновлено':'Імпорт завершено');
+  }catch(e){st.style.color='#b00000';st.textContent='Не вийшло: '+(e&&e.message||e)}
+  b1.disabled=b2.disabled=false;
+}
+async function pcLoadSettings(){
+  try{const c=await window.insortApi('GET','/api/admin/feed');if(!c)return;
+    if(c.url)$('pcUrl').value=c.url;$('pcMarkup').value=c.markup||0;$('pcPhotos').value=c.maxPhotos||5;$('pcParams').value=c.maxParams==null?8:c.maxParams;$('pcDescMax').value=c.maxDesc==null?700:c.maxDesc;$('pcUnavailable').checked=!!c.addUnavailable;
+    $('pcAuto').value=c.enabled?String([1,6,24].includes(+c.intervalHours)?+c.intervalHours:6):'0';
+    if(c.lastResult&&c.lastResult.ok)$('pcUrlStatus').textContent='Востаннє: '+new Date(c.lastRun).toLocaleString('uk-UA')+' — додано '+c.lastResult.added+', оновлено цін '+c.lastResult.updated+'.';
+  }catch(e){}
+}
 function switchOfficeTab(tab){
+  if(tab==='procraft'&&isAdminUser())pcLoadSettings();
   document.querySelectorAll('.office-tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.officeTab===tab));
   const map={products:'officeSectionProducts',officeHits:'officeSectionOfficeHits',prices:'officeSectionPrices',excel:'officeSectionExcel',procraft:'officeSectionProcraft',ads:'officeSectionAds',categories:'officeSectionCategories',hero:'officeSectionHero',analytics:'officeSectionAnalytics'};
   Object.values(map).forEach(id=>{const el=$(id); if(el)el.classList.remove('active')});
