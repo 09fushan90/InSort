@@ -2530,6 +2530,15 @@ function openProduct(i){
   $('viewTitle').textContent=pName(p);
   $('viewCat').textContent=(pArticle(p)?'Артикул: '+pArticle(p)+' • ':'')+([pMain(p),pCat(p)].filter(Boolean).join(' / ')||'Каталог InSort');
   {const _d=pDesc(p);$('viewDesc').textContent=_d;$('viewDesc').style.display=_d?'':'none'}
+  if(!pDesc(p)&&window.insortApi&&/^\d+$/.test(String(p.id==null?'':p.id))){
+    const _pid=currentProductId;
+    window.insortApi('GET','/api/products/'+p.id).then(function(full){
+      const d=full&&text(full.description||'');
+      if(!d)return;
+      p.description=d;
+      if(currentProductId===_pid&&$('productModal').classList.contains('show')){$('viewDesc').textContent=d;$('viewDesc').style.display=''}
+    }).catch(function(){});
+  }
   $('viewPrice').textContent=money(pPrice(p));
   updateModalOrderButton();
   $('productModal').classList.add('show');
