@@ -218,9 +218,12 @@ window.INSORT_ENGINE_URL = 'https://insort-engine.onrender.com';
     var items = (o.items || []).map(function (x) { return { id: x.id, qty: x.qty || x.quantity || 1 }; });
     var lines = [];
     if (o.orderNumber) lines.push('№ з сайту: ' + o.orderNumber);
+    if (o.quick) lines.push('ШВИДКЕ ЗАМОВЛЕННЯ: уточнити доставку й оплату');
     if (o.delivery) lines.push('Доставка: ' + o.delivery);
+    if (o.payment) lines.push('Оплата: ' + o.payment);
     if (o.city) lines.push('Місто: ' + o.city);
     if (o.deliveryDetails) lines.push('Відділення: ' + o.deliveryDetails);
+    if (o.comment) lines.push('Коментар: ' + o.comment);
     return api('POST', '/api/orders', { customer: o.name, phone: o.phone, items: items, comment: lines.join('\n') }, { noAuth: true });
   }
 
@@ -484,6 +487,8 @@ window.INSORT_ENGINE_URL = 'https://insort-engine.onrender.com';
     .side-menu{position:fixed;top:0;left:-330px;width:min(310px,92vw);height:100vh;background:#fff;color:#101512;z-index:9998;padding:78px 16px 18px;display:flex;flex-direction:column;gap:10px;transition:left .24s ease;box-shadow:25px 0 50px rgba(0,0,0,.18);overflow-y:auto;border-right:1px solid var(--line)}.side-menu.show{left:0}
     .menu-close{position:absolute;top:15px;right:14px;width:42px;height:42px;border-radius:14px;background:#f1f5f2;color:#263229;font-size:25px;font-weight:900}.menu-close:hover{background:#e3ece4}
     .menu-register-btn,.menu-copy-btn,.menu-location-btn,.menu-link-btn,.submenu-toggle,.owner-contact-btn,.owner-telegram-btn{width:100%;min-height:46px;border-radius:15px;background:#f8faf8;color:#101512;border:1px solid var(--line);padding:12px 14px;font-weight:900;text-align:left;text-decoration:none;display:flex;align-items:center;gap:10px;line-height:1.2}.menu-register-btn:hover,.menu-copy-btn:hover,.menu-location-btn:hover,.menu-link-btn:hover,.submenu-toggle:hover,.owner-contact-btn:hover,.owner-telegram-btn:hover{background:#eef9ed;border-color:#9ee89b;color:#20820d}.menu-cart-line{justify-content:space-between}.submenu{display:none;padding:6px 0 4px 12px;border-left:2px solid #d7ead5;margin-left:6px;gap:8px}.submenu.open{display:flex;flex-direction:column}.owner-section{display:none;gap:8px;flex-direction:column;padding:6px 0}.owner-section.open{display:flex}.owner-telegram-btn{background:#eaf6fb;color:#12313f}.menu-copy-message{font-size:13px;color:#20820d;margin:8px 2px 0;min-height:18px;font-weight:800}.auth-box{display:flex;flex-direction:column;gap:10px}.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;z-index:10050;background:var(--dark-btn);color:#fff;border:1px solid #2f5f2f;border-radius:18px;padding:14px 18px;box-shadow:0 18px 45px rgba(0,0,0,.28);font-weight:900;max-width:min(520px,92vw);transition:.25s}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    #checkoutTotalPreview{font-size:20px;margin:6px 0 10px}
+    .form-field textarea{width:100%;border:1px solid var(--line,#dfe6e1);border-radius:14px;padding:12px 14px;font:inherit;background:var(--card,#fff);color:inherit;resize:vertical;min-height:64px}.qo-qty{display:flex;align-items:center;justify-content:space-between;margin:10px 0;font-weight:900}.qo-qty div{display:flex;align-items:center;gap:14px}.qo-qty button{width:38px;height:38px;border-radius:12px;border:1px solid var(--line,#dfe6e1);background:var(--card,#fff);color:inherit;font-size:20px;font-weight:900;cursor:pointer}.qo-qty b{min-width:22px;text-align:center;font-size:18px}.checkout-quick-note{margin:6px 0 10px;padding:11px 13px;border-radius:14px;background:rgba(76,175,58,.12);font-weight:800;font-size:14px}
     .form-modal .modal-card{width:min(480px,100%);padding:30px}.form-modal h2{margin:0 0 10px}.form-modal p{color:var(--muted);line-height:1.45}.form-field{display:flex;flex-direction:column;gap:7px;margin:12px 0}.form-field label{font-weight:900;color:#263229}.form-field input,.form-field select{border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:16px;background:#f8faf8}.form-error{display:none;margin-top:10px;background:#fff0f0;border:1px solid #ffcaca;color:#bd1919;border-radius:14px;padding:12px;font-weight:850;line-height:1.35}.form-error.show{display:block}.profile-line{padding:12px;border:1px solid var(--line);border-radius:14px;background:#f8faf8;margin:12px 0;font-weight:850}.cart-row{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center;border-bottom:1px solid #e2e8e4;padding:12px 0}.cart-row-name{font-weight:1000;line-height:1.25}.cart-remove{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#ffecec;color:#b00000;font-weight:1000}.checkout-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.category-list .sub-list:empty{display:none!important}.cat-group:not(.open) .sub-list{display:none!important}
     @media(max-width:720px){.brand{padding-left:46px}.top-actions .support-btn{display:none}.side-menu{width:min(330px,94vw)}.cart-row{grid-template-columns:56px 1fr auto}.products .view-btn,.products .cart-btn{font-size:13px;padding:10px 8px;white-space:normal;min-height:42px}.product-name{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.price-row{align-items:flex-start}.badge{display:none}}
 
@@ -1358,7 +1363,20 @@ function IC(n,c){return '<svg class="ic'+(c?' '+c:'')+'" aria-hidden="true"><use
 </div></div>
 <div class="modal" id="cartModal"><div class="modal-card cart-card"><button class="modal-close" onclick="closeCart()">×</button><div class="cart-head"><h2>Кошик</h2><span class="cart-head-count" id="cartHeadCount"></span></div><div class="cart-tabs"><button type="button" class="cart-tab active" id="cartTabCart" onclick="cartTab('cart')">Товари</button><button type="button" class="cart-tab" id="cartTabHist" onclick="cartTab('hist')">Історія замовлень</button></div><div id="cartPane"><div class="cart-list" id="cartItems"></div><div class="cart-summary" id="cartSummary"><div class="cart-bar"><div class="cart-sum-info"><span class="cart-sum-label">Разом · <span id="cartSumCount">0</span> шт.</span><b class="cart-sum-big" id="cartSumTotal">0 грн</b></div><button type="button" class="cart-checkout" onclick="openCheckoutModal(cart, 'cart')">Оформити замовлення</button></div><button type="button" class="cart-clear" onclick="clearCart()">Очистити кошик</button></div><div class="view-price" id="cartTotal" style="display:none"></div></div><div id="cartHistPane" hidden></div></div></div>
 
-<div class="modal form-modal" id="checkoutModal"><div class="modal-card"><button class="modal-close" onclick="closeCheckoutModal()">×</button><h2>Оформлення замовлення</h2><p>Заповніть чек на сайті. Після натискання “Оформити замовлення” ви побачите підтвердження з номером замовлення — звідти вже надішлете його продавцю в Telegram.</p><div class="form-field"><label>Ваше ім’я</label><input id="checkoutName" autocomplete="name" placeholder="Наприклад: Іван Петренко"></div><div class="form-field"><label>Номер телефону</label><input id="checkoutPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Наприклад: 0991234567"></div><div class="form-field"><label>Доставка</label><select id="checkoutDelivery" onchange="toggleCheckoutDeliveryDetails()"><option value="">Оберіть доставку</option><option value="Нова пошта">Нова пошта</option><option value="Самовивіз">Самовивіз</option></select></div><div class="checkout-np" id="checkoutNpWrap" style="display:none"><div class="form-field"><label>Місто</label><input id="checkoutCity" autocomplete="address-level2" placeholder="Наприклад: Київ"></div><div class="form-field"><label>Номер відділення Нової пошти</label><input id="checkoutDeliveryDetails" inputmode="numeric" placeholder="Наприклад: 45"></div></div><div class="checkout-summary" id="checkoutItemsPreview"></div><div class="view-price" id="checkoutTotalPreview"></div><div class="form-error" id="checkoutError"></div><button class="big-btn primary" onclick="submitCheckoutOrder()">Оформити замовлення</button></div></div>
+<div class="modal form-modal" id="checkoutModal"><div class="modal-card"><button class="modal-close" onclick="closeCheckoutModal()">×</button><h2 id="checkoutTitle">Оформлення замовлення</h2><p id="checkoutLead">Заповніть дані для доставки. Після оформлення ви побачите номер замовлення.</p>
+<div class="checkout-summary" id="checkoutItemsPreview"></div>
+<div class="qo-qty" id="checkoutQtyRow" style="display:none"><span>Кількість</span><div><button type="button" onclick="checkoutQty(-1)" aria-label="Менше">−</button><b id="checkoutQtyVal">1</b><button type="button" onclick="checkoutQty(1)" aria-label="Більше">+</button></div></div>
+<div class="view-price" id="checkoutTotalPreview"></div>
+<div class="form-field"><label>Ваше ім’я</label><input id="checkoutName" autocomplete="name" placeholder="Наприклад: Іван Петренко"></div>
+<div class="form-field"><label>Номер телефону</label><input id="checkoutPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Наприклад: 0991234567"></div>
+<div id="checkoutFullFields">
+<div class="form-field"><label>Доставка</label><select id="checkoutDelivery" onchange="toggleCheckoutDeliveryDetails()"><option value="">Оберіть доставку</option><option value="Нова пошта">Нова пошта</option><option value="Самовивіз">Самовивіз</option></select></div>
+<div class="checkout-np" id="checkoutNpWrap" style="display:none"><div class="form-field"><label>Місто</label><input id="checkoutCity" autocomplete="address-level2" placeholder="Наприклад: Київ"></div><div class="form-field"><label>Номер відділення Нової пошти</label><input id="checkoutDeliveryDetails" inputmode="numeric" placeholder="Наприклад: 45"></div></div>
+<div class="form-field"><label>Оплата</label><select id="checkoutPayment"><option value="">Оберіть спосіб оплати</option><option value="При отриманні">При отриманні (накладений платіж)</option><option value="На карту">Переказ на карту</option></select></div>
+<div class="form-field"><label>Коментар до замовлення (необов’язково)</label><textarea id="checkoutComment" rows="2" placeholder="Побажання, зручний час для дзвінка…"></textarea></div>
+</div>
+<div class="checkout-quick-note" id="checkoutQuickNote" style="display:none">Менеджер зателефонує вам, щоб уточнити доставку й оплату.</div>
+<div class="form-error" id="checkoutError"></div><button class="big-btn primary" id="checkoutSubmitBtn" onclick="submitCheckoutOrder()">Оформити замовлення</button></div></div>
 <div class="modal receipt-modal" id="orderReceiptModal"><div class="modal-card" style="max-width:520px;padding:0;overflow:hidden"><button class="modal-close" onclick="closeOrderReceiptModal()" style="background:rgba(255,255,255,.14);color:#fff">×</button>
   <div class="receipt-head">
     <div class="receipt-check-icon"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></div>
@@ -2715,7 +2733,8 @@ function changeCartQuantity(id,delta){const item=cart.find(x=>String(x.id)===Str
 function clearCart(){cart=[];saveCartToStorage();updateSelectedUI();renderCartModal();showToast('Кошик очищено')}
 function openCheckoutModal(){saveOrderAndSupport()}
 function closeCheckoutModal(){}
-let checkoutPendingItems=[];
+let checkoutPendingItems=[],checkoutQuick=false;
+function checkoutQty(d){const it=checkoutPendingItems[0];if(!it)return;it.qty=Math.max(1,Math.min(99,(+it.qty||1)+d));$('checkoutQtyVal').textContent=it.qty;$('checkoutItemsPreview').innerHTML=checkoutItemsHtml(checkoutPendingItems);const t=checkoutTotals(checkoutPendingItems);$('checkoutTotalPreview').textContent='Товарів: '+t.count+' • Сума: '+money(t.total)}
 let checkoutPendingSource='cart';
 function buildOrderMessage(){return buildFinalOrderMessage({items:cart},false)}
 const INSORT_TELEGRAM_USERNAME='shop_insort';
@@ -2744,6 +2763,14 @@ function openCheckoutModal(items,source){
   const t=checkoutTotals(orderItems);
   if($('checkoutTotalPreview'))$('checkoutTotalPreview').textContent='Товарів: '+t.count+' • Сума: '+money(t.total);
   if($('checkoutError')){$('checkoutError').classList.remove('show');$('checkoutError').textContent=''}
+  checkoutQuick=(checkoutPendingSource==='direct');
+  $('checkoutTitle').textContent=checkoutQuick?'Швидке замовлення':'Оформлення замовлення';
+  $('checkoutLead').textContent=checkoutQuick?'Залиште ім’я та телефон — ми зателефонуємо й усе уточнимо.':'Заповніть дані для доставки. Після оформлення ви побачите номер замовлення.';
+  $('checkoutFullFields').style.display=checkoutQuick?'none':'';
+  $('checkoutQuickNote').style.display=checkoutQuick?'':'none';
+  $('checkoutQtyRow').style.display=(checkoutQuick&&orderItems.length===1)?'flex':'none';
+  $('checkoutQtyVal').textContent=orderItems[0].qty||1;
+  $('checkoutSubmitBtn').textContent=checkoutQuick?'Замовити':'Оформити замовлення';
   toggleCheckoutDeliveryDetails();
   $('checkoutModal').classList.add('show');
   document.body.style.overflow='hidden';
@@ -2782,9 +2809,12 @@ function buildFinalOrderMessage(order,includeHeader=true){
   if(order.name)lines.push('Ім’я: '+order.name);
   if(order.phone)lines.push('Телефон: '+order.phone);
   if(order.telegram)lines.push('Telegram покупця: '+order.telegram);
+  if(order.quick)lines.push('Швидке замовлення — уточнити доставку й оплату по телефону');
   if(order.delivery)lines.push('Доставка: '+order.delivery);
+  if(order.payment)lines.push('Оплата: '+order.payment);
   if(order.city)lines.push('Місто: '+order.city);
   if(order.deliveryDetails)lines.push('Відділення Нової пошти: №'+String(order.deliveryDetails).replace(/^№\s*/,''));
+  if(order.comment)lines.push('Коментар: '+order.comment);
   lines.push('', 'Товари:');
   items.forEach((x,i)=>lines.push((i+1)+'. '+x.name+' — '+x.qty+' шт.'+(x.price?' — '+money(x.price):'')));
   lines.push('', 'Разом: '+money(total));
@@ -2792,6 +2822,7 @@ function buildFinalOrderMessage(order,includeHeader=true){
 }
 function telegramShareUrl(text){return 'https://t.me/Fushan90?text='+encodeURIComponent(text)}
 async function submitCheckoutOrder(){
+  if($('checkoutError'))$('checkoutError').classList.remove('show');
   const items=normalizeOrderItems(checkoutPendingItems.length?checkoutPendingItems:cart);
   if(!items.length){checkoutError('Товари не обрані. Додайте товар у кошик.');return false}
   const name=($('checkoutName')?.value||'').trim();
@@ -2802,10 +2833,16 @@ async function submitCheckoutOrder(){
   const deliveryDetails=($('checkoutDeliveryDetails')?.value||'').trim();
   if(!name)return checkoutError('Вкажіть ім’я та прізвище.');
   if(!phone)return checkoutError('Вкажіть номер телефону.');
-  if(!delivery)return checkoutError('Оберіть доставку: Нова пошта або самовивіз.');
-  if(delivery==='Нова пошта'&&!city)return checkoutError('Вкажіть місто.');
-  if(delivery==='Нова пошта'&&!deliveryDetails)return checkoutError('Вкажіть номер відділення Нової пошти.');
-  const order={createdAt:new Date().toISOString(),source:checkoutPendingSource||'site',orderNumber:makePublicOrderNumber(),confirmCode:makeConfirmCode(),name,phone,telegram,city,delivery,deliveryDetails,items};
+  if(phone.replace(/\D/g,'').length<10)return checkoutError('Перевірте номер телефону: у ньому має бути щонайменше 10 цифр.');
+  const payment=checkoutQuick?'':($('checkoutPayment')?.value||'');
+  const comment=checkoutQuick?'':($('checkoutComment')?.value||'').trim();
+  if(!checkoutQuick){
+    if(!delivery)return checkoutError('Оберіть доставку: Нова пошта або самовивіз.');
+    if(delivery==='Нова пошта'&&!city)return checkoutError('Вкажіть місто.');
+    if(delivery==='Нова пошта'&&!deliveryDetails)return checkoutError('Вкажіть номер відділення Нової пошти.');
+    if(!payment)return checkoutError('Оберіть спосіб оплати.');
+  }
+  const order={createdAt:new Date().toISOString(),source:checkoutPendingSource||'site',quick:checkoutQuick,orderNumber:makePublicOrderNumber(),confirmCode:makeConfirmCode(),name,phone,telegram,city:checkoutQuick?'':city,delivery:checkoutQuick?'':delivery,deliveryDetails:checkoutQuick?'':deliveryDetails,payment,comment,items};
   const message=buildFinalOrderMessage(order,true);
   const orders=JSON.parse(localStorage.getItem('insort_orders_v4')||'[]');
   orders.unshift({date:new Date().toLocaleString('uk-UA'),count:items.reduce((s,x)=>s+x.qty,0),items,orderNumber:order.orderNumber,confirmCode:order.confirmCode,customer:{name,phone,telegram,city,delivery,deliveryDetails}});
