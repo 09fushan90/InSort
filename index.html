@@ -1301,6 +1301,28 @@ html.embed-office #officeModal .modal-close,html.embed-office #officeModal h2,ht
     .top-links .top-link{font-size:12.5px;padding:6px 8px;border-radius:10px}
     .top-links{margin-right:0}
   }
+  /* ===== нова картка товару (світла тема): компактна, однакова висота, ціна біля кнопки ===== */
+  html:not([data-theme="dark"]) body .products .product,html:not([data-theme="dark"]) body #homeHitsProducts .product,html:not([data-theme="dark"]) body #homeRandomProducts .product,html:not([data-theme="dark"]) body #homeNewProducts .product{display:flex;flex-direction:column;border-radius:10px;border:1px solid #dde2df;box-shadow:none;background:#fff;overflow:hidden;height:100%}
+  html:not([data-theme="dark"]) body .product .product-img{border-radius:0;flex:none}
+  html:not([data-theme="dark"]) body .product .product-img:not(.missing-photo){background:#f3f4f2!important}
+  html:not([data-theme="dark"]) body .product .product-img img{mix-blend-mode:multiply}
+  html:not([data-theme="dark"]) body .product .product-body{display:flex;flex-direction:column;flex:1;padding:10px 12px 12px;gap:0}
+  html:not([data-theme="dark"]) body .product .product-name{font-size:13.5px;line-height:1.3;font-weight:600;letter-spacing:0;min-height:35px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+  html:not([data-theme="dark"]) body .product .price-row{margin-top:auto;padding-top:8px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;min-height:44px}
+  html:not([data-theme="dark"]) body .product .price{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+  html:not([data-theme="dark"]) body .product .price.label-price,html:not([data-theme="dark"]) body .product .price.stock-out{font-size:14px;font-weight:600}
+  html:not([data-theme="dark"]) body .product .old-price{font-size:12px;font-weight:500;color:#8a948e;margin-top:1px}
+  html:not([data-theme="dark"]) body .product .price-row .badge{background:#b3261e;color:#fff;border-radius:5px;padding:3px 7px;font-size:11px;font-weight:700;border:0;box-shadow:none}
+  html:not([data-theme="dark"]) body .product .card-actions{display:flex;flex-direction:column;gap:0;margin-top:8px}
+  html:not([data-theme="dark"]) body .product .cart-btn{width:100%;border-radius:8px;background:#2f7d32;color:#fff;border:1px solid #2f7d32;padding:9px 8px;font-size:13.5px;font-weight:600;box-shadow:none;min-height:0}
+  html:not([data-theme="dark"]) body .product .cart-btn.added{background:#fff;color:#2f7d32}
+  html:not([data-theme="dark"]) body .product .view-btn{background:none;border:0;box-shadow:none;color:#4a554f;font-size:12px;font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:8px 0 0;min-height:0}
+  html:not([data-theme="dark"]) body .product .hit-badge{left:8px;top:8px;background:#15191a;color:#fff;border-radius:5px;padding:4px 8px;font-size:11px;font-weight:700;letter-spacing:.04em;box-shadow:none}
+  html:not([data-theme="dark"]) body .product .favorite-btn{box-shadow:none;width:30px;height:30px}
+  html:not([data-theme="dark"]) body .product.selected{border:1px solid #2f7d32!important;box-shadow:none!important;outline:0!important}
+  html:not([data-theme="dark"]) body .product .cart-btn.added,html:not([data-theme="dark"]) body .product.selected .cart-btn{background:#fff!important;color:#2f7d32!important;border:1px solid #2f7d32!important;box-shadow:none!important}
+  html:not([data-theme="dark"]) body #products .product .product-img{height:158px}
+  @media(max-width:620px){html:not([data-theme="dark"]) body #products .product .product-img{height:140px}html:not([data-theme="dark"]) body .product .product-name{font-size:13px}html:not([data-theme="dark"]) body .product .price{font-size:16px}}
 </style>
 <script>/* лінійні іконки: IC('user','sp') -> <svg>…</svg> */
 function IC(n,c){return '<svg class="ic'+(c?' '+c:'')+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>'}</script>
@@ -2390,8 +2412,8 @@ function card(p,i){
     + '<div class="product-name" title="'+esc(pName(p))+'">'+esc(pName(p))+'</div>'
     + '<div class="price-row"><div><div class="price '+(out?'stock-out':(pLabel(p)?'label-price':''))+'">'+(out?'Немає в асортименті':(pLabel(p)?esc(pLabel(p)):esc(money(pPrice(p)))))+'</div>'+(old&&!pLabel(p)?'<div class="old-price">'+esc(money(old))+'</div>':'')+'</div>'+(pLabel(p)?'':(pIsDiscount(p)?'<span class="badge">'+(pDiscountPercent(p)?'-'+esc(pDiscountPercent(p))+'%':'Знижка')+'</span>':''))+'</div>'
     + '<div class="card-actions">'
-    + '<button type="button" class="view-btn" onclick="event.preventDefault();event.stopPropagation();orderDirect('+i+')">Замовити одразу</button>'
     + '<button type="button" class="cart-btn order-btn '+(inCart?'added':'')+'" onclick="event.preventDefault();event.stopPropagation();addCart('+i+', this)">'+(inCart?'У кошику':'В кошик')+'</button>'
+    + '<button type="button" class="view-btn" onclick="event.preventDefault();event.stopPropagation();orderDirect('+i+')">Швидке замовлення</button>'
     + '</div></div></article>';
 }
 
