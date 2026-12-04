@@ -1337,6 +1337,12 @@ html.embed-office #officeModal .modal-close,html.embed-office #officeModal h2,ht
   /* телефон: кнопки у вікні товару не вилазять, «Швидке замовлення» в один рядок */
   .product .view-btn{white-space:nowrap!important}
   html body #homeHitsProducts .product .view-btn,html body #homeRandomProducts .product .view-btn{white-space:nowrap!important;font-size:12px!important;padding:8px 0 0!important;border:0!important;background:none!important;box-shadow:none!important;min-height:0!important}
+  /* каталог (#products): кнопки як у «Хіти»/«Каталог» на головній */
+  #products .card-actions{display:grid!important;grid-template-columns:1fr!important;gap:6px!important;margin-top:12px}
+  #products .cart-btn{font-size:13px;padding:9px 8px;width:100%}
+  html body #products .product .view-btn{white-space:nowrap!important;font-size:12px!important;padding:8px 0 0!important;border:0!important;background:none!important;box-shadow:none!important;min-height:0!important;width:100%}
+  /* SEO-текст «Магазин інструменту InSort у Києві» залишається для пошуковиків, але не показується */
+  .home-about{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;overflow:hidden!important;margin:0!important;padding:0!important}
   @media(max-width:560px){
     .view-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
     .view-actions .big-btn{white-space:nowrap;line-height:1.2;min-height:44px;font-size:12.5px;padding:10px 4px}
