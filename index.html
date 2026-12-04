@@ -10,12 +10,18 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;show(
 </script>
 
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>InSort | Інтернет-магазин електроінструментів Procraft в Україні</title>
   <meta name="description" content="InSort (insort.kyiv.ua) — офіційний сайт інтернет-магазину електроінструментів Procraft в Україні. Каталог, ціни, знижки, доставка та відгуки." />
   <link rel="canonical" href="https://insort.kyiv.ua/" />
+  <link rel="preload" href="/fonts/Inter-Bold.woff" as="font" type="font/woff" crossorigin />
+  <link rel="preload" href="/fonts/Inter-Black.woff" as="font" type="font/woff" crossorigin />
+  <style>
+    @font-face{font-family:"Inter";font-style:normal;font-weight:400 500;font-display:swap;src:url(/fonts/Inter-Regular.woff) format("woff")}
+    @font-face{font-family:"Inter";font-style:normal;font-weight:600 700;font-display:swap;src:url(/fonts/Inter-Bold.woff) format("woff")}
+    @font-face{font-family:"Inter";font-style:normal;font-weight:800 1000;font-display:swap;src:url(/fonts/Inter-Black.woff) format("woff")}
+  </style>
   <link rel="preconnect" href="https://wsrv.nl" crossorigin />
-  <link rel="preconnect" href="https://firebasestorage.googleapis.com" />
   <link rel="icon" type="image/png" href="https://insort.kyiv.ua/logo.png.jpg" />
   <link rel="apple-touch-icon" href="https://insort.kyiv.ua/logo.png.jpg" />
   <link rel="manifest" href="/manifest.json" />
@@ -407,10 +413,10 @@ window.INSORT_ENGINE_URL = 'https://insort-engine.onrender.com';
   <meta property="og:url" content="https://insort.kyiv.ua/" />
   <meta property="og:site_name" content="InSort" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta property="og:image" content="https://insort.kyiv.ua/logo.png.jpg" />
-  <meta property="og:image:width" content="512" />
-  <meta property="og:image:height" content="512" />
-  <meta name="twitter:image" content="https://insort.kyiv.ua/logo.png.jpg" />
+  <meta property="og:image" content="https://insort.kyiv.ua/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:image" content="https://insort.kyiv.ua/og.jpg" />
 
   <script type="application/ld+json" id="insort-seo-schema">
   {
@@ -429,7 +435,10 @@ window.INSORT_ENGINE_URL = 'https://insort-engine.onrender.com';
           "https://t.me/shop_insort",
           "https://www.tiktok.com/@insort_official"
         ],
-        "priceRange": "₴₴"
+        "priceRange": "₴₴",
+        "telephone": ["+380730510544", "+380632270785"],
+        "address": {"@type": "PostalAddress", "streetAddress": "ринок «Юність», вул. Миропільська", "addressLocality": "Київ", "addressCountry": "UA"},
+        "areaServed": "UA"
       },
       {
         "@type": "WebSite",
@@ -2503,14 +2512,15 @@ function showSaved(){
 let currentProductId=null;
 let currentViewImages=[];
 let currentViewImageIndex=0;
-function removeBrokenViewImage(idx){
+function removeBrokenViewImage(idx,el){
   idx=Number(idx)||0;
+  if(el&&el.getAttribute&&currentViewImages[idx]!==el.getAttribute('src'))return; // застаріла помилка від попереднього відображення
   if(currentViewImages.length){
     currentViewImages.splice(idx,1);
     if(currentViewImageIndex>=currentViewImages.length)currentViewImageIndex=Math.max(0,currentViewImages.length-1);
   }
   if($('viewThumbs')){
-    $('viewThumbs').innerHTML=currentViewImages.map((u,i)=>'<button type="button" class="view-thumb '+(i===currentViewImageIndex?'active':'')+'" onclick="setViewImage('+i+');event.stopPropagation()"><img src="'+esc(u)+'" alt="Фото" onerror="removeBrokenViewImage('+i+')"></button>').join('');
+    $('viewThumbs').innerHTML=currentViewImages.map((u,i)=>'<button type="button" class="view-thumb '+(i===currentViewImageIndex?'active':'')+'" onclick="setViewImage('+i+');event.stopPropagation()"><img src="'+esc(u)+'" alt="Фото" onerror="removeBrokenViewImage('+i+',this)"></button>').join('');
   }
   if(currentViewImages.length){
     $('viewImg').style.display='block';
@@ -2534,7 +2544,7 @@ function updateViewGallery(){
 function setViewImage(idx){
   if(!currentViewImages.length)return;
   currentViewImageIndex=((Number(idx)||0)+currentViewImages.length)%currentViewImages.length;
-  if($('viewImg')){ $('viewImg').onerror=function(){removeBrokenViewImage(currentViewImageIndex)}; $('viewImg').src=currentViewImages[currentViewImageIndex]; }
+  if($('viewImg')){ $('viewImg').onerror=function(){removeBrokenViewImage(currentViewImageIndex,this)}; $('viewImg').src=currentViewImages[currentViewImageIndex]; }
   updateViewGallery();
 }
 function changeViewImage(step){setViewImage(currentViewImageIndex+(Number(step)||0));}
@@ -2560,11 +2570,11 @@ function openProduct(i){
   if($('viewThumbs'))$('viewThumbs').innerHTML='';
   if(imgs.length){
     $('viewImg').style.display='block';
-    $('viewImg').onerror=function(){removeBrokenViewImage(currentViewImageIndex)};
+    $('viewImg').onerror=function(){removeBrokenViewImage(currentViewImageIndex,this)};
     $('viewImg').src=imgs[0];
     if($('viewNoPhoto'))$('viewNoPhoto').style.display='none';
     if($('viewThumbs')){
-      $('viewThumbs').innerHTML=imgs.map((u,idx)=>'<button type="button" class="view-thumb '+(idx===0?'active':'')+'" onclick="setViewImage('+idx+');event.stopPropagation()"><img src="'+esc(u)+'" alt="Фото" onerror="removeBrokenViewImage('+idx+')"></button>').join('');
+      $('viewThumbs').innerHTML=imgs.map((u,idx)=>'<button type="button" class="view-thumb '+(idx===0?'active':'')+'" onclick="setViewImage('+idx+');event.stopPropagation()"><img src="'+esc(u)+'" alt="Фото" onerror="removeBrokenViewImage('+idx+',this)"></button>').join('');
       $('viewThumbs').dataset.images=JSON.stringify(imgs);
     }
     updateViewGallery();
@@ -2582,13 +2592,17 @@ function openProduct(i){
   $('viewTitle').textContent=pName(p);
   $('viewCat').textContent=(pArticle(p)?'Артикул: '+pArticle(p)+' • ':'')+([pMain(p),pCat(p)].filter(Boolean).join(' / ')||'Каталог InSort');
   {const _d=pDesc(p);$('viewDesc').textContent=_d;$('viewDesc').style.display=_d?'':'none'}
-  if(!pDesc(p)&&window.insortApi&&/^\d+$/.test(String(p.id==null?'':p.id))){
+  if(!p._fullLoaded&&!window.__insortRefreshView&&window.insortApi&&/^\d+$/.test(String(p.id==null?'':p.id))){
     const _pid=currentProductId;
     window.insortApi('GET','/api/products/'+p.id).then(function(full){
-      const d=full&&text(full.description||'');
-      if(!d)return;
-      p.description=d;
-      if(currentProductId===_pid&&$('productModal').classList.contains('show')){$('viewDesc').textContent=d;$('viewDesc').style.display=''}
+      if(!full)return;
+      p._fullLoaded=1;
+      const before=productImages(p).length;
+      if(full.images&&full.images.length)p.images=full.images;
+      if(full.description)p.description=full.description;
+      if(currentProductId===_pid&&$('productModal').classList.contains('show')&&(productImages(p).length!==before||full.description)){
+        window.__insortRefreshView=1;try{openProduct(i)}finally{window.__insortRefreshView=0}
+      }
     }).catch(function(){});
   }
   $('viewPrice').textContent=money(pPrice(p));
@@ -3180,7 +3194,7 @@ function pickAllUrls(v,out){
 }
 function productImages(p){
   const arr=[];
-  const add=u=>{u=normalizePhotoUrl(u); if(u&&!arr.includes(u))arr.push(u)};
+  const add=u=>{if(/^\/?tovar\//i.test(String(u||'')))return; u=normalizePhotoUrl(u); if(u&&!arr.includes(u))arr.push(u)};
   if(!p)return arr;
 
   // Спочатку беремо масиви/галереї з бази, щоб у картці були всі фото товару, а не тільки головне.
