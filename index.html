@@ -1354,6 +1354,52 @@ html.embed-office #officeModal .modal-close,html.embed-office #officeModal h2,ht
   .home-about{max-width:880px;margin:6px auto 0;padding:18px 20px;color:#4a554f;font-size:14px;line-height:1.6}
   .home-about h2{font-size:17px;margin:0 0 8px;color:inherit}
   .home-about p{margin:0 0 8px}
+  /* ===== зимове оформлення: сніг, кучугури, вікно оформлення, кнопки вікна товару ===== */
+  #snowCv{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:40}
+  .winter .home-panel{position:relative}
+  .winter .home-panel,.winter .content,.winter .footer-grid,.winter .loc-card{position:relative}
+  .winter .home-panel::before,.winter .content::before,.winter .footer-grid::before,.winter .loc-card::before{content:'';position:absolute;left:8px;right:8px;top:-20px;height:22px;background:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27240%27%20height=%2722%27%20viewBox=%270%200%20240%2022%27%3E%3Cpath%20d=%27M0%2022V18A30%208%200%200%201%2060%2018A20%2011%200%200%201%20100%2018A26%207%200%200%201%20152%2018A34%2010%200%200%201%20220%2018A20%206%200%200%201%20240%2018V22Z%27%20fill=%27%23d6e4ee%27/%3E%3Cpath%20d=%27M0%2022V18A22%209%200%200%201%2044%2018A16%206%200%200%201%2076%2018A30%2012%200%200%201%20136%2018A14%205%200%200%201%20164%2018A24%2010%200%200%201%20212%2018A14%204%200%200%201%20240%2018V22Z%27%20fill=%27%23fff%27/%3E%3Cpath%20d=%27M0%2018A22%209%200%200%201%2044%2018A16%206%200%200%201%2076%2018A30%2012%200%200%201%20136%2018A14%205%200%200%201%20164%2018A24%2010%200%200%201%20212%2018A14%204%200%200%201%20240%2018%27%20fill=%27none%27%20stroke=%27%23c3d5e2%27%20stroke-width=%271%27/%3E%3C/svg%3E") repeat-x left bottom/240px 22px;pointer-events:none;z-index:3;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)}
+  html body .form-modal .modal-card{width:min(440px,100%);padding:24px 26px 22px;border-radius:14px}
+  html body .form-modal h2{font-size:18px;font-weight:600;letter-spacing:0;line-height:1.25;margin:0 0 6px;padding-right:34px}
+  html body .form-modal p{font-size:13px;font-weight:400;line-height:1.5;margin:0 0 4px}
+  html body .form-modal .modal-close{width:32px;height:32px;border-radius:8px;font-size:18px}
+  html body .form-modal .form-field{gap:5px;margin:10px 0}
+  html body .form-modal .form-field label{font-size:12.5px;font-weight:500;letter-spacing:0}
+  html body .form-modal .form-field input,html body .form-modal .form-field select,html body .form-modal .form-field textarea{border-radius:8px;padding:10px 12px;font-weight:400;min-height:0}
+  @media(min-width:621px){html body .form-modal .form-field input,html body .form-modal .form-field select,html body .form-modal .form-field textarea{font-size:14px}}
+  html body .form-modal .checkout-summary{border-radius:8px;padding:2px 12px;margin:10px 0;max-height:180px}
+  html body .form-modal .checkout-summary-row{font-size:13px;font-weight:500;padding:8px 0}
+  html body #checkoutTotalPreview{font-size:14px;font-weight:600;margin:8px 0 6px}
+  html body .form-modal .qo-qty{margin:8px 0;font-size:13px;font-weight:500}
+  html body .form-modal .qo-qty button{width:30px;height:30px;border-radius:8px;font-size:16px;font-weight:500}
+  html body .form-modal .qo-qty b{font-size:15px;font-weight:600}
+  html body .form-modal .checkout-quick-note{font-size:13px;font-weight:400;padding:10px 12px;border-radius:8px}
+  html body .form-modal .form-error{font-size:13px;font-weight:500;border-radius:8px;padding:10px 12px}
+  html body .form-modal .checkout-code-box{border-radius:8px;padding:10px 12px;font-weight:500}
+  html body .form-modal .checkout-code-box span{font-size:11.5px}
+  html body .form-modal .checkout-code-box b{font-size:15px;font-weight:600}
+  html body .form-modal .big-btn.primary{width:100%;min-height:0;height:42px;padding:0 18px;border-radius:8px;font-size:14px;font-weight:600;letter-spacing:0;margin-top:10px}
+  html:not([data-theme="dark"]) body .form-modal .form-field label{color:#4a554f}
+  html:not([data-theme="dark"]) body .form-modal .form-field input,html:not([data-theme="dark"]) body .form-modal .form-field select,html:not([data-theme="dark"]) body .form-modal .form-field textarea{background:#fff;border:1px solid #d5dbd7}
+  html:not([data-theme="dark"]) body .form-modal .form-field input:focus,html:not([data-theme="dark"]) body .form-modal .form-field select:focus,html:not([data-theme="dark"]) body .form-modal .form-field textarea:focus{outline:0;border-color:#2f7d32;box-shadow:0 0 0 3px rgba(47,125,50,.12)}
+  html:not([data-theme="dark"]) body .form-modal .checkout-summary{background:#fafbfa;border-color:#e3e8e5}
+  html:not([data-theme="dark"]) body .form-modal .big-btn.primary{background:#2f7d32;color:#fff;border:1px solid #2f7d32;box-shadow:none}
+  html:not([data-theme="dark"]) body .form-modal .big-btn.primary:hover{background:#276a2a;border-color:#276a2a}
+  html body .view-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;align-items:stretch;margin-top:14px}
+  html body .view-actions .big-btn{white-space:nowrap;min-height:42px;height:auto;padding:0 10px;font-size:13.5px;font-weight:600;line-height:1.2;letter-spacing:0;border-radius:8px;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto}
+  html body .view-actions .view-share-btn{grid-column:1 / -1;background:none!important;border:0!important;min-height:0;padding:2px 0;font-size:12.5px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+  html:not([data-theme="dark"]) body .view-actions #viewCartBtn{background:#2f7d32;color:#fff;border:1px solid #2f7d32}
+  html:not([data-theme="dark"]) body .view-actions #viewDirectOrderBtn{background:#fff;color:#2f7d32;border:1px solid #2f7d32}
+  html:not([data-theme="dark"]) body .view-actions #viewDirectOrderBtn:hover{background:#f1f8f1}
+  html:not([data-theme="dark"]) body .view-actions .view-share-btn{color:#4a554f}
+  html[data-theme="dark"] body .view-actions #viewCartBtn{background:#5aaa4b;color:#0c1a0d;border:1px solid #5aaa4b}
+  html[data-theme="dark"] body .view-actions #viewDirectOrderBtn{background:transparent;color:#a9e39d;border:1px solid #5aaa4b}
+  html[data-theme="dark"] body .view-actions .view-share-btn{color:#a9c4a3}
+  @media(max-width:380px){html body .view-actions .big-btn{font-size:12px;padding:0 4px}}
+  .winter .loc-card{overflow:visible}
+  .winter .loc-card .loc-map-wrap{border-radius:inherit}
+  .winter .content{margin-top:20px}
+  @media(min-width:900px){.winter .sidebar{overflow:visible}.winter .sidebar::before{content:'';position:absolute;left:8px;right:8px;top:-20px;height:22px;background:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27240%27%20height=%2722%27%20viewBox=%270%200%20240%2022%27%3E%3Cpath%20d=%27M0%2022V18A30%208%200%200%201%2060%2018A20%2011%200%200%201%20100%2018A26%207%200%200%201%20152%2018A34%2010%200%200%201%20220%2018A20%206%200%200%201%20240%2018V22Z%27%20fill=%27%23d6e4ee%27/%3E%3Cpath%20d=%27M0%2022V18A22%209%200%200%201%2044%2018A16%206%200%200%201%2076%2018A30%2012%200%200%201%20136%2018A14%205%200%200%201%20164%2018A24%2010%200%200%201%20212%2018A14%204%200%200%201%20240%2018V22Z%27%20fill=%27%23fff%27/%3E%3Cpath%20d=%27M0%2018A22%209%200%200%201%2044%2018A16%206%200%200%201%2076%2018A30%2012%200%200%201%20136%2018A14%205%200%200%201%20164%2018A24%2010%200%200%201%20212%2018A14%204%200%200%201%20240%2018%27%20fill=%27none%27%20stroke=%27%23c3d5e2%27%20stroke-width=%271%27/%3E%3C/svg%3E") repeat-x left bottom/240px 22px;pointer-events:none;z-index:3;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)}.winter .sidebar-head{border-radius:var(--radius) var(--radius) 0 0}}
 </style>
 <script>/* лінійні іконки: IC('user','sp') -> <svg>…</svg> */
 function IC(n,c){return '<svg class="ic'+(c?' '+c:'')+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>'}</script>
@@ -3950,7 +3996,7 @@ function renderExcelPreview(){
 function downloadProductsExcel(){
   const rows=productsExcelRows();
   if(!rows.length){showInfo('Excel порожній','У базі ще немає товарів для експорту.');return}
-  const table='<html><head><meta charset="UTF-8"></head><body><table border="1"><thead><tr><th>Назва товару</th><th>Ціна товару</th><th>Знижка / акція</th><th>Основна категорія</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.price)+'</td><td>'+esc(r.discount)+'</td><td>'+esc(r.main)+'</td></tr>').join('')+'</tbody></table></body></html>';
+  const table='<html><head><meta charset="UTF-8"><style>table{border-collapse:collapse}td,th{border:1px solid #999;padding:2px 6px}</style></head><body><table><thead><tr><th>Назва товару</th><th>Ціна товару</th><th>Знижка / акція</th><th>Основна категорія</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.price)+'</td><td>'+esc(r.discount)+'</td><td>'+esc(r.main)+'</td></tr>').join('')+'</tbody></table></body></html>';
   const blob=new Blob(['\ufeff'+table],{type:'application/vnd.ms-excel;charset=utf-8;'});
   const a=document.createElement('a');
   const now=new Date();
@@ -4496,6 +4542,46 @@ const SHOP_COORDS='50.470000, 30.619861';
     openProductFromHashIfAny();
   }catch(e){insortInstantSig=''}
 })();
+</script>
+<script>
+/* зимовий сніг: легкий canvas, стартує після завантаження, зупиняється у фоновій вкладці; вимкнено для prefers-reduced-motion; активний з 15 листопада по лютий; ?snow=0 вимикає, ?snow=1 вмикає */
+(function(){try{
+var d=new Date(),m=d.getMonth(),q=location.search;
+var on=m===11||m===0||m===1||(m===10&&d.getDate()>=15);
+if(/[?&]snow=1/.test(q))on=true;if(/[?&]snow=0/.test(q))on=false;
+if(!on)return;
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+document.documentElement.classList.add('winter');
+var N=innerWidth<700?26:48;
+function start(){
+  var cv=document.createElement('canvas');cv.id='snowCv';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+  var cx=cv.getContext('2d');if(!cx)return;
+  var W=0,H=0,dpr=Math.min(window.devicePixelRatio||1,1.5),F=[],raf=0,last=0,rt=0;
+  function size(){W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cx.setTransform(dpr,0,0,dpr,0,0)}
+  function mk(init){return{x:Math.random()*W,y:init?Math.random()*H:-8,r:1.8+Math.random()*2.2,v:22+Math.random()*38,a:Math.random()*6.28,s:.4+Math.random()*.9}}
+  size();for(var i=0;i<N;i++)F.push(mk(true));
+  function frame(t){
+    raf=requestAnimationFrame(frame);
+    if(t-last<32)return;
+    var dt=Math.min((t-last)/1000,.1);last=t;
+    var dark=document.documentElement.getAttribute('data-theme')==='dark';
+    cx.clearRect(0,0,W,H);
+    cx.fillStyle='rgba(255,255,255,.96)';cx.strokeStyle='rgba(90,125,158,.8)';cx.lineWidth=1;
+    for(var i=0;i<F.length;i++){
+      var f=F[i];f.y+=f.v*dt;f.a+=f.s*dt;f.x+=Math.sin(f.a)*14*dt;
+      if(f.y>H+6){F[i]=f=mk(false);}
+      if(f.x<-6)f.x=W+6;else if(f.x>W+6)f.x=-6;
+      cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.2832);cx.fill();if(!dark)cx.stroke();
+    }
+  }
+  function go(){if(!raf&&!document.hidden){last=performance.now();raf=requestAnimationFrame(frame)}}
+  function stop(){if(raf){cancelAnimationFrame(raf);raf=0}}
+  document.addEventListener('visibilitychange',function(){document.hidden?stop():go()});
+  addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(size,200)});
+  go();
+}
+if('requestIdleCallback' in window)requestIdleCallback(start,{timeout:2500});else setTimeout(start,1500);
+}catch(e){}})();
 </script>
 </body>
 </html>
