@@ -67,6 +67,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1p
     <div class="sp"></div>
     <a class="btn dark sm" href="index.html#office" style="text-decoration:none">Редактор товарів</a>
     <a class="btn line sm" href="index.html" style="text-decoration:none">На сайт</a>
+    <button class="btn line sm" id="bell" type="button">Сповіщення: вимк.</button>
     <button class="btn line sm" id="logout">Вийти</button>
   </header>
   <div class="tabs"><button class="tab on" data-tab="orders">Замовлення</button><button class="tab" data-tab="stats">Статистика</button></div>
@@ -105,7 +106,63 @@ function api(method, path, body) {
   });
 }
 
-function show(auth) { $('loginView').hidden = auth; $('appView').hidden = !auth; if (auth) loadOrders(); }
+/* ---------- сповіщення про нові замовлення ---------- */
+var SK = 'insort_admin_seen_v1', POLL = 0, BASE_TITLE = document.title;
+function seenIds() { try { return JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) { return null; } }
+function saveSeen(ids) { try { localStorage.setItem(SK, JSON.stringify(ids.slice(-500))); } catch (e) {} }
+function beep() {
+  try {
+    var C = window.AudioContext || window.webkitAudioContext, c = new C(), o = c.createOscillator(), g = c.createGain();
+    o.connect(g); g.connect(c.destination); o.type = 'sine'; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(0.3, c.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.6);
+    o.start(); o.stop(c.currentTime + 0.6);
+  } catch (e) {}
+}
+function bellLabel() {
+  var on = 'Notification' in window && Notification.permission === 'granted';
+  $('bell').textContent = on ? 'Сповіщення: увімк.' : 'Сповіщення: вимк.';
+}
+function checkNew(list) {
+  var prev = seenIds(), ids = list.map(function (o) { return String(o.id); });
+  var newCount = list.filter(function (o) { return o.status === 'new'; }).length;
+  document.title = (newCount ? '(' + newCount + ') ' : '') + BASE_TITLE;
+  if (prev) {
+    var fresh = list.filter(function (o) { return prev.indexOf(String(o.id)) < 0 && o.status === 'new'; });
+    if (fresh.length) {
+      var f = fresh[0];
+      var txt = fresh.length === 1 ? 'Нове замовлення № ' + f.number + ' — ' + f.customer + ', ' + money(f.total) : 'Нових замовлень: ' + fresh.length;
+      toast(txt); beep();
+      try { if ('Notification' in window && Notification.permission === 'granted') new Notification('InSort', { body: txt }); } catch (e) {}
+    }
+  }
+  saveSeen(ids);
+}
+function poll() {
+  if (!tok()) return;
+  api('GET', '/api/admin/orders').then(function (list) {
+    list = list || [];
+    var sig = function (a) { return a.map(function (o) { return o.id + ':' + o.status; }).join('|'); };
+    var changed = sig(list) !== sig(ORDERS);
+    checkNew(list);
+    if (!changed) return;
+    ORDERS = list;
+    var ae = document.activeElement;
+    if (!$('tabOrders').hidden && !(ae && ae.closest && ae.closest('.msg'))) renderOrders();
+  }).catch(function () {});
+}
+$('bell').onclick = function () {
+  beep();
+  if (!('Notification' in window)) { toast('Браузер не підтримує сповіщень. Звук і мітка у вкладці працюють.'); return; }
+  if (Notification.permission === 'granted') { toast('Сповіщення вже увімкнені'); return; }
+  Notification.requestPermission().then(bellLabel);
+};
+bellLabel();
+
+function show(auth) {
+  $('loginView').hidden = auth; $('appView').hidden = !auth;
+  clearInterval(POLL); POLL = 0;
+  if (auth) { loadOrders(); POLL = setInterval(poll, 20000); } else { document.title = BASE_TITLE; }
+}
 
 $('eye').onclick = function () { var p = $('pw'); var s = p.type === 'password'; p.type = s ? 'text' : 'password'; this.textContent = s ? 'сховати' : 'показати'; };
 $('loginForm').onsubmit = function (e) {
@@ -128,7 +185,7 @@ document.querySelectorAll('.tab').forEach(function (b) {
 /* ---------- замовлення ---------- */
 function loadOrders() {
   $('orders').innerHTML = '<div class="empty">Завантаження…</div>';
-  api('GET', '/api/admin/orders').then(function (list) { ORDERS = list || []; renderOrders(); })
+  api('GET', '/api/admin/orders').then(function (list) { ORDERS = list || []; checkNew(ORDERS); renderOrders(); })
     .catch(function (e) { $('orders').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
 }
 function renderOrders() {
