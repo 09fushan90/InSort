@@ -291,7 +291,7 @@ html.winter .crumbs{padding-top:60px}
 (function(){
 var ENGINE=String(window.INSORT_ENGINE_URL||'').replace(/\/$/,'');
 var TG='Neffoc'; /* Telegram менеджера (t.me/...) — змініть тут, якщо треба інший */
-var COORDS='50.470000,30.619861',PER=24,CK='insort_cart_v2';
+var COORDS='50.470000,30.619861',PER=24,CK='insort_cart_v3';
 var D={products:[],main:[],ads:[],hero:{}};
 var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -340,7 +340,7 @@ function link(p){if(!p.url)return'#';if(/^https?:/.test(p.url))return p.url;var 
 function cnt(m){return D.products.filter(function(p){return p.mainCategory===m}).length}
 function plural(n,a,b,c){var x=n%10,y=n%100;return x===1&&y!==11?a:(x>=2&&x<=4&&(y<12||y>14)?b:c)}
 /* ---- кошик ---- */
-var cart={};try{cart=JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch(e){}
+var cart={};try{var c0=JSON.parse(localStorage.getItem(CK)||'{}')||{};for(var k0 in c0){var q0=+c0[k0];if(k0&&k0!=='undefined'&&q0>=1&&q0<=99&&Math.floor(q0)===q0)cart[k0]=q0}localStorage.removeItem('insort_cart_v2')}catch(e){}
 function saveCart(){try{localStorage.setItem(CK,JSON.stringify(cart))}catch(e){}badge()}
 function cartCount(){var n=0;for(var k in cart)n+=cart[k];return n}
 function badge(){var b=$('#cartN'),n=cartCount();b.textContent=n;b.style.display=n?'':'none';syncBtns()}
@@ -464,7 +464,7 @@ document.addEventListener('input',function(e){
 function openOv(id){$('#ov').classList.add('open');$(id).classList.add('open');document.documentElement.style.overflow='hidden'}
 function closeAll(){$('#ov').classList.remove('open');$('#drawer').classList.remove('open');$('#cartPanel').classList.remove('open');document.documentElement.style.overflow=''}
 var cartView='list',t0=Date.now();
-function cartItems(){var a=[];for(var k in cart){var p=byId(k);if(p)a.push({p:p,q:cart[k]})}return a}
+function cartItems(){var a=[];for(var k in cart){var p=byId(k),q=+cart[k];if(p&&q>=1)a.push({p:p,q:q})}return a}
 function renderCart(msg){
   var el=$('#cartPanel'),it=cartItems(),h='';
   if(cartView==='done'){el.innerHTML='<div class="ph"><span>Кошик</span><button type="button" data-close>'+ic('close',26)+'</button></div><div class="pb"><div class="done"><div class="ok">'+ic('check',34)+'</div><h2 style="font:800 24px Inter">Дякуємо! Замовлення №'+esc(msg.number)+'</h2><p style="color:var(--mut);margin:10px 0 18px">Замовлення збережено. Відкрийте Telegram і просто натисніть «Надіслати» — текст уже готовий. Менеджер зв’яжеться з вами для підтвердження.</p>'+(msg.tg?'<a class="btn" style="width:100%;margin-bottom:10px" target="_blank" rel="noopener" href="'+esc(msg.tg)+'">'+ic('send',20)+' Відкрити Telegram</a>':'')+(msg.statusUrl?'<a class="btn g" href="'+esc(msg.statusUrl)+'">Статус замовлення</a>':'')+'</div></div>';return}
@@ -489,10 +489,10 @@ function orderText(fd,it,cm,num){
 function openCart(){cartView='list';renderCart();openOv('#cartPanel')}
 document.addEventListener('click',function(e){
   var t=e.target,r=function(s){return t.closest&&t.closest(s)},b;
-  if(b=r('[data-add]')){e.preventDefault();addCart(b.getAttribute('data-add'));return}
+  if(b=r('[data-add]')){e.preventDefault();if(e.isTrusted)addCart(b.getAttribute('data-add'));return}
   if(r('#cartBtn')){openCart();return}
   if(r('[data-close]')||r('#ov')){closeAll();return}
-  if(b=r('[data-q]')){var id=b.getAttribute('data-id'),d=+b.getAttribute('data-q');cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];saveCart();renderCart();return}
+  if(b=r('[data-q]')){var id=b.getAttribute('data-id'),d=+b.getAttribute('data-q');cart[id]=Math.min((+cart[id]||0)+(d||0),99);if(!(cart[id]>0))delete cart[id];saveCart();renderCart();return}
   if(b=r('[data-rm]')){delete cart[b.getAttribute('data-rm')];saveCart();renderCart();return}
   if(r('#toForm')){cartView='form';renderCart();t0=Date.now();return}
   if(r('#burger')){drawer();openOv('#drawer');return}
@@ -570,7 +570,7 @@ function norm(j){
   D.products=arr(j.products).map(function(p){p.price=+p.price||0;return p});
   var m=arr(j.mainCategories).map(function(c){return typeof c==='string'?c:(c&&(c.name||c.title))||''}).filter(Boolean);
   D.products.forEach(function(p){if(p.mainCategory&&m.indexOf(p.mainCategory)<0)m.push(p.mainCategory)});
-  D.main=m.filter(function(x){return cnt(x)>0});D.ads=arr(j.ads);D.hero=j.heroSettings||{};
+  D.main=m.filter(function(x){return cnt(x)>0});var chg=false;for(var ck in cart)if(!byId(ck)){delete cart[ck];chg=true}if(chg)saveCart();D.ads=arr(j.ads);D.hero=j.heroSettings||{};
 }
 var opened=false;
 function after(){if(!opened&&query().cart){opened=true;openCart()}}
