@@ -263,7 +263,7 @@ html.gl-drag,html.gl-drag *{cursor:grabbing!important;user-select:none!important
 html.modal-on #garland .gl{animation-play-state:paused}html.modal-on #snowCv{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#garland .gl{animation:none}}
 html.winter .topbar .logo::after{content:'';position:absolute;left:-8.4%;top:-50%;width:125%;height:150%;background:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%27-4%20-24%2060%2072%27%3E%3Cpath%20d=%27M4%205C4%20-4%2014%20-10%2028%20-11C38%20-12%2046%20-8%2049%20-2L44%205Z%27%20fill=%27%23d63031%27/%3E%3Cpath%20d=%27M8%200C11%20-5%2018%20-8%2026%20-9%27%20fill=%27none%27%20stroke=%27%23f06a6a%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20opacity=%27.65%27/%3E%3Cpath%20d=%27M4.2%209.5A12%2012%200%200%201%2015%203H33A12%2012%200%200%201%2043.8%209.5%27%20fill=%27none%27%20stroke=%27%23cfd8e0%27%20stroke-width=%278.6%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M4.2%209.5A12%2012%200%200%201%2015%203H33A12%2012%200%200%201%2043.8%209.5%27%20fill=%27none%27%20stroke=%27%23fff%27%20stroke-width=%277%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Ccircle%20cx=%2749%27%20cy=%27-2%27%20r=%275.5%27%20fill=%27%23fff%27%20stroke=%27%23cfd8e0%27%20stroke-width=%271.6%27/%3E%3C/svg%3E") no-repeat center/100% 100%;pointer-events:none;z-index:2}
-html.winter .topbar .logo::after{left:-9px!important;top:-26px!important;width:56px!important;height:67px!important}
+html.winter .topbar .logo::after{left:-5px!important;top:-22px!important;width:53px!important;height:64px!important}
 html.winter .hero{padding-top:62px}
 html.winter .crumbs{padding-top:60px}
 /* desktop */
@@ -384,11 +384,14 @@ function filtered(F,skip){
   if(F.q){var w=String(F.q).toLowerCase().split(/\s+/).filter(Boolean);L=L.filter(function(p){var s=(p.title+' '+(p.article||'')+' '+(p.category||'')+' '+(p.mainCategory||'')).toLowerCase();return w.every(function(x){return s.indexOf(x)>-1})})}
   return L;
 }
+/* випадковий порядок: новий при кожному відкритті сайту, стабільний під час перегляду (щоб сторінки не перемішувались) */
+var SEED=Math.random();
+function shuf(){var o={};(D.products||[]).forEach(function(p){var s=String(p.id)+'|'+SEED,h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}o[p.id]=(h>>>0)});return o}
 function sorted(L,S){
   if(S==='new')L.sort(function(a,b){return(b.createdAt||0)-(a.createdAt||0)});
   else if(S==='price-asc')L.sort(function(a,b){return(np(a)||1e12)-(np(b)||1e12)});
   else if(S==='price-desc')L.sort(function(a,b){return np(b)-np(a)});
-  else L.sort(function(a,b){return((b.isHit?1:0)-(a.isHit?1:0))||((b.views||0)-(a.views||0))});
+  else{var o=shuf();L.sort(function(a,b){return(o[a.id]||0)-(o[b.id]||0)})}
   return L;
 }
 function panel(F){
