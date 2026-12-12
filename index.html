@@ -598,10 +598,17 @@ function norm(j){
 }
 var opened=false;
 function after(){if(!opened&&query().cart){opened=true;openCart()}}
+function fetchSite(n){
+  var ctl=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ctl)ctl.abort()},25000);
+  return fetch(ENGINE+'/api/site'+(n?'?r='+Date.now():''),ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j||typeof j!=='object')throw 0;return j}).catch(function(e){clearTimeout(t);if(n>=5)throw e;return new Promise(function(ok){setTimeout(ok,1500*(n+1))}).then(function(){return fetchSite(n+1)})})
+}
+var NOIMG='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#efede6"/><path d="M30 78l20-24 16 18 10-10 14 16z" fill="#d6d2c4"/><circle cx="44" cy="42" r="7" fill="#d6d2c4"/></svg>');
+document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&!t.getAttribute('data-nf')){t.setAttribute('data-nf','1');t.src=NOIMG}},true);
 function load(){
   var cached=null;try{cached=JSON.parse(localStorage.getItem('insort_v2_site')||'null')}catch(e){}
   if(cached&&cached.products){norm(cached);render();after()}
-  return fetch(ENGINE+'/api/site').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  if(!cached||!cached.products)$('#app').innerHTML='<main class="wrap"><div class="empty">Завантажуємо каталог… сервер прокидається, це може зайняти до хвилини.</div></main>';
+  return fetchSite(0).then(function(j){
     try{localStorage.setItem('insort_v2_site',JSON.stringify(j))}catch(e){}
     norm(j);if(!document.activeElement||document.activeElement.tagName==='BODY')render();after();
   }).catch(function(){if(!cached)$('#app').innerHTML='<main class="wrap"><div class="empty">Не вдалося завантажити каталог. Оновіть сторінку або зателефонуйте: <a href="tel:+380632270785" style="color:var(--or2);font-weight:700">063 227 07 85</a></div>'+loc()+'</main>'});
