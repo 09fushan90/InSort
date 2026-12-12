@@ -271,7 +271,8 @@ html.winter .crumbs{padding-top:60px}
 .tiles::-webkit-scrollbar{display:none}
 .tiles .tile{flex:0 0 calc(46% - 6px);scroll-snap-align:start}
 @media(min-width:700px){.tiles{margin:0;padding:2px 0 8px}.tiles .tile{flex-basis:calc(25% - 9px)}}
-.rail.hs,.tiles.hs{scroll-snap-type:none}
+.subchips{flex-wrap:nowrap!important;overflow-x:auto;margin:16px 0 0!important;padding:0 0 6px!important;-webkit-overflow-scrolling:touch}
+.rail.hs,.tiles.hs,.subchips.hs{scroll-snap-type:none}
 </style>
 </head>
 <body>
@@ -443,7 +444,7 @@ function catalog(Q){
   var h='<main class="wrap"><div class="crumbs"><a data-nav href="/">Головна</a> / '+(Q.cat?'<a data-nav href="'+cu()+'">Каталог</a> / '+(Q.sub?'<a data-nav href="'+cu({cat:Q.cat})+'">'+esc(Q.cat)+'</a> / '+esc(Q.sub):esc(Q.cat)):'Каталог')+'</div>'
    +'<div class="chead"><h1>'+esc(title)+'</h1></div>'
    +'<label class="csearch">'+ic('search',22)+'<input id="cq" type="search" placeholder="Пошук по каталогу" value="'+esc(Q.q||'')+'"></label>'
-   
+   +(Q.cat&&subsFor(Q.cat).length?'<div class="subchips"><a class="sc'+(Q.sub?'':' on')+'" data-nav href="'+cu({cat:Q.cat,sort:Q.sort})+'">Усі</a>'+subsFor(Q.cat).map(function(s){return '<a class="sc'+(Q.sub===s?' on':'')+'" data-nav href="'+cu({cat:Q.cat,sub:s,sort:Q.sort})+'">'+esc(s)+' <small>'+subCnt(Q.cat,s)+'</small></a>'}).join('')+'</div>':'')
    +'<div class="cnt">'+L.length+' '+plural(L.length,'товар','товари','товарів')+'</div>'
    +'<div class="ctools"><button class="tb f" id="fBtn" type="button">'+ic('sliders',21)+'Фільтри</button><label class="tb">'+ic('sort',21)+sortSel+'</label></div>'
    +'<div class="cl2"><aside class="side" id="side">'+panel(Q)+'</aside><div>'
@@ -611,13 +612,20 @@ function load(){
   function step(){if(!el||!vx){raf=0;return}el.scrollLeft+=vx;raf=requestAnimationFrame(step)}
   function off(){if(el)el.classList.remove('hs');el=null;vx=0}
   document.addEventListener('mousemove',function(e){
-    var r=e.target&&e.target.closest?e.target.closest('.rail,.tiles'):null;
+    var r=e.target&&e.target.closest?e.target.closest('.rail,.tiles,.subchips'):null;
     if(!r||r.scrollWidth<=r.clientWidth+2){off();return}
     if(el!==r){if(el)el.classList.remove('hs');el=r;r.classList.add('hs')}
     var b=r.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,z=.25;
     vx=x<z?-Math.round((z-x)/z*14+1):x>1-z?Math.round((x-(1-z))/z*14+1):0;
     if(vx&&!raf)raf=requestAnimationFrame(step)
   },{passive:true});
+  document.addEventListener('wheel',function(e){
+    var r=e.target&&e.target.closest?e.target.closest('.tiles,.subchips'):null;
+    if(!r||r.scrollWidth<=r.clientWidth+2||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+    var mx=r.scrollWidth-r.clientWidth;
+    if((e.deltaY<0&&r.scrollLeft<=0)||(e.deltaY>0&&r.scrollLeft>=mx-1))return;
+    e.preventDefault();r.scrollLeft+=e.deltaY
+  },{passive:false});
   document.addEventListener('mouseout',function(e){if(!e.relatedTarget)off()});
   window.addEventListener('blur',off);
 })();
