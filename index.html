@@ -327,18 +327,20 @@ function cnt(m){return D.products.filter(function(p){return p.mainCategory===m})
 function plural(n,a,b,c){var x=n%10,y=n%100;return x===1&&y!==11?a:(x>=2&&x<=4&&(y<12||y>14)?b:c)}
 /* ---- кошик ---- */
 var cart={};try{cart=JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch(e){}
-function saveCart(){try{localStorage.setItem(CK,JSON.stringify(cart))}catch(e){}badge()}
+function saveCart(){try{localStorage.setItem(CK,JSON.stringify(cart))}catch(e){}badge();if(window.cbSync)$$('[data-add]').forEach(function(b){cbSync(b.getAttribute('data-add'))})}
 function cartCount(){var n=0;for(var k in cart)n+=cart[k];return n}
 function badge(){var b=$('#cartN'),n=cartCount();b.textContent=n;b.style.display=n?'':'none'}
 function byId(id){for(var i=0;i<D.products.length;i++)if(String(D.products[i].id)===String(id))return D.products[i]}
 var tt=0;function toast(t){var el=$('#toast');el.innerHTML=ic('check',18)+'<span>'+esc(t)+'</span>';el.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){el.classList.remove('show')},1800)}
-function addCart(id,btn){cart[id]=Math.min((cart[id]||0)+1,99);saveCart();toast('Додано в кошик');if(btn){btn.classList.add('ok');btn.innerHTML=ic('check',26);setTimeout(function(){btn.classList.remove('ok');btn.innerHTML=ic('cart',26)},1100)}}
+function cbSync(id){$$('[data-add]').forEach(function(b){if(b.getAttribute('data-add')!==String(id))return;var on=!!cart[id];b.classList.toggle('ok',on);b.innerHTML=ic(on?'check':'cart',26);b.setAttribute('aria-label',on?'Прибрати з кошика':'В кошик')})}
+/* кошик-перемикач: перший клік додає, другий прибирає */
+function addCart(id,btn){if(cart[id]){delete cart[id];saveCart();toast('Прибрано з кошика')}else{cart[id]=1;saveCart();toast('Додано в кошик')}cbSync(id)}
 /* ---- картки ---- */
 function card(p){
   var s=sale(p),n=np(p);
   var img=p.image?'<img loading="lazy" decoding="async" src="'+esc(abs(p.image))+'" alt="'+esc(p.title)+'">':'';
   var price=n?(s?'<div class="old">'+money(pr(p))+'</div>':'')+'<div class="now'+(s?' s':'')+'">'+money(n)+'</div>':'<div class="now ask">'+esc(p.priceText||'Ціна за запитом')+'</div>';
-  return '<div class="card">'+(s?'<span class="bg d">−'+(p.discountPercent||Math.round((1-n/pr(p))*100))+'%</span>':'')+(p.isHit?'<span class="bg h">Хіт</span>':'')+'<a class="cl" href="'+esc(link(p))+'"><div class="im">'+img+'</div><div class="bd"><div class="cat">'+esc(p.category||p.mainCategory||'')+'</div><div class="nm">'+esc(p.title)+'</div><div class="pr">'+price+'</div></div></a><button class="cb" type="button" data-add="'+esc(p.id)+'" aria-label="В кошик">'+ic('cart',26)+'</button></div>';
+  return '<div class="card">'+(s?'<span class="bg d">−'+(p.discountPercent||Math.round((1-n/pr(p))*100))+'%</span>':'')+(p.isHit?'<span class="bg h">Хіт</span>':'')+'<a class="cl" href="'+esc(link(p))+'"><div class="im">'+img+'</div><div class="bd"><div class="cat">'+esc(p.category||p.mainCategory||'')+'</div><div class="nm">'+esc(p.title)+'</div><div class="pr">'+price+'</div></div></a><button class="cb'+(cart[p.id]?' ok':'')+'" type="button" data-add="'+esc(p.id)+'" aria-label="'+(cart[p.id]?'Прибрати з кошика':'В кошик')+'">'+ic(cart[p.id]?'check':'cart',26)+'</button></div>';
 }
 /* ---- url ---- */
 var KEYS=['catalog','cat','sub','q','sale','hit','ids','sort','brand','min','max','page'];
