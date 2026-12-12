@@ -185,11 +185,17 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .fp .row.sub{font-size:15px;padding:8px 0;color:#444}.fp .row.sub.on{color:var(--or2);font-weight:800}
 .fp .row small{white-space:nowrap;flex:none}
 .fp .chv{font-style:normal;color:var(--mut);margin-left:6px}
-.subchips{display:flex;gap:8px;overflow-x:auto;margin:16px -20px 0;padding:0 20px 4px;scrollbar-width:none}
+.subchips{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;margin:16px -20px 0;padding:0 20px 4px;scrollbar-width:none}
 .subchips::-webkit-scrollbar{display:none}
 .sc{flex:none;display:inline-flex;gap:6px;align-items:center;height:40px;padding:0 16px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:600;font-size:15px;white-space:nowrap}
 .sc small{color:var(--mut);font-weight:500}.sc.on{background:#141414;color:#fff;border-color:#141414}.sc.on small{color:#bbb}
-@media(min-width:700px){.subchips{margin:16px 0 0;padding:0;flex-wrap:wrap}}
+@media(min-width:700px){.subchips{margin:16px 0 0;padding:0 0 4px}}
+/* горизонтальні рядки */
+.hs{-webkit-overflow-scrolling:touch}
+.hs.l{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 56px);mask-image:linear-gradient(90deg,transparent 0,#000 56px)}
+.hs.r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
+.hs.l.r{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 56px,#000 calc(100% - 56px),transparent)}
+@media(hover:hover){.hs{cursor:grab;scroll-snap-type:none}.hs.dg{cursor:grabbing;user-select:none}}
 /* info */
 .info{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:36px}
 .ib{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
@@ -517,7 +523,31 @@ function render(scroll,keepFocus){
   if(scroll)scrollTo(0,0);
   $('#fcats').innerHTML=D.main.map(function(x){return '<a data-nav href="'+cu({cat:x})+'">'+esc(x)+'</a>'}).join('');
   var ab=$('#homeAbout');if(ab)ab.style.display=isHome?'':'none';
+  $$('.subchips,.rail').forEach(hs);
+  var on=$('.sc.on');if(on&&on.parentNode){var cx=on.parentNode;cx.scrollLeft=Math.max(0,on.offsetLeft-cx.clientWidth/2+on.clientWidth/2)}
   badge();
+}
+/* рядки з горизонтальною прокруткою: наведення на край, перетягування, колесо, затемнення країв */
+function hs(el){
+  if(el.__hs)return;el.__hs=1;el.classList.add('hs');
+  var dir=0,sp=0,raf=0,drag=null,moved=false;
+  function mark(){var l=el.scrollLeft>4,r=el.scrollLeft<el.scrollWidth-el.clientWidth-4;el.classList.toggle('l',l);el.classList.toggle('r',r)}
+  function loop(){if(dir){el.scrollLeft+=dir*sp;raf=requestAnimationFrame(loop)}else raf=0}
+  el.addEventListener('scroll',mark,{passive:true});
+  el.addEventListener('mousemove',function(e){
+    if(drag){var dx=e.clientX-drag.x;if(Math.abs(dx)>4)moved=true;el.scrollLeft=drag.l-dx;return}
+    var r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,Z=.2;
+    if(el.scrollWidth<=el.clientWidth+4){dir=0;return}
+    if(x<Z){dir=-1;sp=3+(1-x/Z)*14}else if(x>1-Z){dir=1;sp=3+(1-(1-x)/Z)*14}else dir=0;
+    if(dir&&!raf)raf=requestAnimationFrame(loop);
+  });
+  el.addEventListener('mouseleave',function(){dir=0;drag=null;el.classList.remove('dg')});
+  el.addEventListener('mousedown',function(e){if(e.button!==0)return;drag={x:e.clientX,l:el.scrollLeft};moved=false;el.classList.add('dg')});
+  addEventListener('mouseup',function(){if(drag){drag=null;el.classList.remove('dg')}});
+  el.addEventListener('click',function(e){if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
+  el.addEventListener('wheel',function(e){if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){return}
+    if(el.scrollWidth>el.clientWidth+4&&e.shiftKey){el.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+  setTimeout(mark,0);addEventListener('resize',mark);
 }
 function go(href){history.pushState(null,'',href);render(true)}
 addEventListener('popstate',function(){render(true)});
