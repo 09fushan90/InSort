@@ -415,7 +415,7 @@ function drawFeed(c) {
   $('fRun').onclick = function () {
     var b = $('fRun'); b.disabled = true; b.textContent = 'Оновлюю… (може тривати до хвилини)'; $('fMsg').textContent = '';
     api('PUT', '/api/admin/feed', body()).then(function () { return api('POST', '/api/admin/feed/run', {}); })
-      .then(function (r) { $('fRes').innerHTML = feedResult(r); toast('Готово: додано ' + r.added + ', цін оновлено ' + r.updated); })
+      .then(function (r) { $('fRes').innerHTML = feedResult(r); toast('Готово: додано ' + r.added + ', цін оновлено ' + r.updated + (r.moved ? ', категорії змінено у ' + r.moved : '')); })
       .catch(function (e) { $('fMsg').textContent = e.message; })
       .then(function () { b.disabled = false; b.textContent = 'Оновити зараз'; });
   };
