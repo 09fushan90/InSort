@@ -273,6 +273,7 @@ html.winter .crumbs{padding-top:60px}
 @media(min-width:700px){.tiles{margin:0;padding:2px 0 8px}.tiles .tile{flex-basis:calc(25% - 9px)}}
 .subchips{flex-wrap:nowrap!important;overflow-x:auto;margin:16px 0 0!important;padding:0 0 6px!important;-webkit-overflow-scrolling:touch}
 .rail.hs,.tiles.hs,.subchips.hs{scroll-snap-type:none}
+@media(min-width:1000px){.side{max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#cfcabd transparent}.side::-webkit-scrollbar{width:6px}.side::-webkit-scrollbar-thumb{background:#cfcabd;border-radius:6px}}
 </style>
 </head>
 <body>
@@ -583,8 +584,9 @@ function render(scroll,keepFocus){
   if(scroll)scrollTo(0,0);
   $('#fcats').innerHTML=D.main.map(function(x){return '<a data-nav href="'+cu({cat:x})+'">'+esc(x)+'</a>'}).join('');
   var ab=$('#homeAbout');if(ab)ab.style.display=isHome?'':'none';
-  phApply();badge();
+  phApply();badge();sideFocus();
 }
+function sideFocus(){var sd=document.getElementById('side');if(!sd)return;var a=sd.querySelector('.row.sub.on')||sd.querySelector('.row.on');if(a)sd.scrollTop=Math.max(0,a.offsetTop-90)}
 function go(href){history.pushState(null,'',href);render(true)}
 addEventListener('popstate',function(){render(true)});
 function norm(j){
