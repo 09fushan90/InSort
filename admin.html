@@ -199,7 +199,7 @@ function showTool(tab) {
   var f = $('tools');
   if (!toolsReady && !f.dataset.loading) {
     f.dataset.loading = '1'; $('toolsLoading').hidden = false; toolsTab = tab;
-    f.src = 'index.html?embed=' + tab;
+    f.src = 'office.html?embed=' + tab;
   } else if (toolsReady) { f.contentWindow.postMessage({ insortTab: tab }, location.origin); }
   else toolsTab = tab;
 }
