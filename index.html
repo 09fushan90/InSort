@@ -387,6 +387,8 @@ function filtered(F,skip){
   return L;
 }
 /* випадковий порядок: новий при кожному відкритті сайту, стабільний під час перегляду (щоб сторінки не перемішувались) */
+/* старі service worker та кеш від попередньої версії сайту: прибираємо, щоб телефони не показували стару сторінку */
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})})}catch(e){}
 var SEED=Math.random();
 function shuf(){var o={};(D.products||[]).forEach(function(p){var s=String(p.id)+'|'+SEED,h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}o[p.id]=(h>>>0)});return o}
 function sorted(L,S){
@@ -513,8 +515,29 @@ document.addEventListener('submit',function(e){
 function drawer(){
   $('#drBody').innerHTML='<a class="m" data-nav href="'+cu()+'">Каталог'+ic('arrow',18)+'</a>'+D.main.map(function(m){return '<a class="m" data-nav href="'+cu({cat:m})+'" style="font-weight:500;color:#cfcbc2;font-size:16px">'+esc(m)+'<small style="color:#8d897f">'+cnt(m)+'</small></a>'}).join('')+'<a class="m" data-nav href="'+cu({sale:1})+'">Зі знижкою</a><a class="m" href="#find">Як нас знайти</a>'
    +'<div class="cc"><small>Зв’язатися</small><a class="ph3" href="tel:+380730510544"><i>'+ic('phone',18)+'</i><span><small>Власник</small><b>073 051 05 44</b></span></a><a class="ph3" href="tel:+380632270785"><i>'+ic('phone',18)+'</i><span><small>Менеджер</small><b>063 227 07 85</b></span></a></div>'
-   +'<div class="cc"><a class="m" href="https://t.me/shop_insort" target="_blank" rel="noopener">Telegram-канал</a><a class="m" href="https://www.tiktok.com/@insort_official" target="_blank" rel="noopener">TikTok</a></div>';
+   +'<div class="cc"><a class="m" href="https://t.me/shop_insort" target="_blank" rel="noopener">Telegram-канал</a><a class="m" href="https://www.tiktok.com/@insort_official" target="_blank" rel="noopener">TikTok</a>'
+   +'<a class="m" id="appBtn" href="#" style="display:none">Завантажити застосунок'+ic('arrow',18)+'</a>'
+   +'<a class="m" id="updBtn" href="#" style="display:none">Оновити сайт'+ic('arrow',18)+'</a></div>';
+  appUi();
 }
+/* ---- застосунок (PWA): встановлення та оновлення ---- */
+var DIP=null;
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();DIP=e;appUi()});
+addEventListener('appinstalled',function(){DIP=null;try{localStorage.setItem('insort_app','1')}catch(x){}appUi()});
+function isApp(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+function appUi(){var a=$('#appBtn'),u=$('#updBtn');if(!a||!u)return;var app=isApp();
+  if(app){try{localStorage.setItem('insort_app','1')}catch(x){}}
+  a.style.display=app?'none':'';u.style.display=app?'':'none';
+  a.onclick=function(e){e.preventDefault();
+    if(DIP){DIP.prompt();DIP.userChoice&&DIP.userChoice.then(function(){DIP=null});return}
+    var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    toast(ios?'Safari: «Поділитися» → «На екран Додому»':'Меню браузера (⋮) → «Встановити застосунок» / «Додати на головний екран»')};
+  u.onclick=function(e){e.preventDefault();updateSite()}}
+function updateSite(){toast('Оновлюю сайт…');
+  var jobs=[];try{if(window.caches)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}))}catch(x){}
+  try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.update()}))}))}catch(x){}
+  try{localStorage.removeItem('insort_v2_site')}catch(x){}
+  Promise.all(jobs).catch(function(){}).then(function(){return fetch(location.pathname,{cache:'reload'}).catch(function(){})}).then(function(){location.reload()})}
 /* ---- рендер ---- */
 var wantFocus=false;
 function render(scroll,keepFocus){
