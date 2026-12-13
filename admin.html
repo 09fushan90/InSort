@@ -154,6 +154,7 @@ var MENU = [
   { id: 'hits', t: 'Хіти продажів', kind: TOOL, tab: 'officeHits' },
   { id: 'ads', t: 'Реклама', kind: TOOL, tab: 'ads' },
   { id: 'categories', t: 'Категорії', kind: TOOL, tab: 'categories' },
+  { id: 'brands', t: 'Бренди', kind: 'brands' },
   { id: 'hero', t: 'Головне поле', kind: TOOL, tab: 'hero' },
   { sep: 'Статистика' },
   { id: 'g-an', t: 'Аналітика сайту', sub: [
@@ -191,7 +192,7 @@ function go(id) {
   try { location.hash = id; } catch (e) {}
   if (it.kind === TOOL) { showTool(it.tab); return; }
   $('tools').hidden = true; $('toolsLoading').hidden = true; $('native').hidden = false;
-  if (it.kind === 'orders') loadOrders(); else if (it.kind === 'an') loadAnalytics(it.view); else if (it.kind === 'feed') loadFeed(); else if (it.kind === 'sorter') loadSorter();
+  if (it.kind === 'orders') loadOrders(); else if (it.kind === 'an') loadAnalytics(it.view); else if (it.kind === 'feed') loadFeed(); else if (it.kind === 'sorter') loadSorter(); else if (it.kind === 'brands') loadBrands();
 }
 
 function showTool(tab) {
@@ -330,6 +331,55 @@ function sortRule(p) {
   return null;
 }
 var SORT = { P: [], mains: [], rows: [], pickName: {} };
+/* ---------- Бренди: додати / змінити / видалити ---------- */
+var BR = { list: [], P: [] };
+function brMatch(b, title) { var t = String(title || '').toLowerCase(); return (b.keys || []).some(function (k) { return k && t.indexOf(k.toLowerCase()) > -1; }); }
+function brCount(b) { return BR.P.filter(function (p) { return brMatch(b, p.title); }).length; }
+function loadBrands() {
+  var box = $('native'); box.innerHTML = '<div class="empty">Завантаження…</div>';
+  Promise.all([fetch(ENGINE + '/api/site').then(function (r) { if (!r.ok) throw new Error('Не вдалося отримати товари'); return r.json(); }), api('GET', '/api/admin/kv/brands')]).then(function (r) {
+    BR.P = (r[0] && r[0].products) || [];
+    BR.list = (Array.isArray(r[1]) ? r[1] : []).map(function (b) { return typeof b === 'string' ? { name: b, keys: [b] } : { name: b.name || '', keys: Array.isArray(b.keys) ? b.keys : [b.name || ''] }; }).filter(function (b) { return b.name; });
+    drawBrands();
+  }).catch(function (e) { box.innerHTML = '<div class="empty">' + esc(e.message || e) + '</div>'; });
+}
+function brSuggest() {
+  var seen = {}, cnt = {};
+  BR.list.forEach(function (b) { seen[b.name.toLowerCase()] = 1; (b.keys || []).forEach(function (k) { seen[String(k).toLowerCase()] = 1; }); });
+  BR.P.forEach(function (p) { var m = String(p.title || '').match(/[A-Za-z]{4,}/); if (m) { var n = m[0].charAt(0).toUpperCase() + m[0].slice(1).toLowerCase(); if (!seen[n.toLowerCase()]) cnt[n] = (cnt[n] || 0) + 1; } });
+  return Object.keys(cnt).map(function (n) { return [n, cnt[n]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 24);
+}
+function drawBrands() {
+  var box = $('native'), sug = brSuggest();
+  var h = '<div class="card" style="padding:14px;margin-bottom:12px"><b>Бренди.</b> Бренд товару визначається за ключовими словами в його назві (наприклад «Procraft» або «Прокрафт»). Кілька слів розділяйте комами. На сайті з них складається фільтр «Бренд».</div>';
+  h += '<div class="card" style="padding:14px;margin-bottom:12px"><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="brN" placeholder="Назва бренду" style="flex:1;min-width:160px"><input id="brK" placeholder="Ключові слова через кому (необов’язково)" style="flex:2;min-width:220px"><button class="btn sm" id="brAdd">Додати бренд</button></div></div>';
+  if (sug.length) h += '<div class="card" style="padding:14px;margin-bottom:12px"><div style="margin-bottom:8px;color:var(--mut);font-size:13px">Знайдено в назвах товарів, натисніть щоб додати:</div><div style="display:flex;gap:8px;flex-wrap:wrap">' + sug.map(function (s) { return '<button class="btn line sm" data-sg="' + esc(s[0]) + '">' + esc(s[0]) + ' · ' + s[1] + '</button>'; }).join('') + '</div></div>';
+  h += '<div class="card" style="padding:6px 14px"><table><thead><tr><th>Назва</th><th>Ключові слова</th><th>Товарів</th><th></th></tr></thead><tbody>';
+  if (!BR.list.length) h += '<tr><td colspan="4" class="empty">Брендів ще немає. Поки їх немає, сайт визначає бренд сам, за першим латинським словом у назві.</td></tr>';
+  BR.list.forEach(function (b, i) {
+    h += '<tr data-i="' + i + '"><td><input class="bn" value="' + esc(b.name) + '"></td><td><input class="bk" value="' + esc((b.keys || []).join(', ')) + '"></td><td>' + brCount(b) + '</td><td style="white-space:nowrap"><button class="btn sm" data-sv="' + i + '">Зберегти</button> <button class="btn line sm" data-dl="' + i + '">Видалити</button></td></tr>';
+  });
+  h += '</tbody></table></div>';
+  box.innerHTML = h;
+  function keys(v, name) { var a = String(v || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); return a.length ? a : [name]; }
+  function save(msg) { return api('PUT', '/api/admin/kv/brands', { value: BR.list }).then(function () { toast(msg); drawBrands(); }).catch(function (e) { toast('Не збережено: ' + (e.message || e)); }); }
+  $('brAdd').onclick = function () {
+    var n = $('brN').value.trim(); if (!n) { toast('Введіть назву бренду'); return; }
+    if (BR.list.some(function (b) { return b.name.toLowerCase() === n.toLowerCase(); })) { toast('Такий бренд уже є'); return; }
+    BR.list.push({ name: n, keys: keys($('brK').value, n) }); save('Бренд додано');
+  };
+  box.querySelectorAll('[data-sg]').forEach(function (b) { b.onclick = function () { var n = b.getAttribute('data-sg'); BR.list.push({ name: n, keys: [n] }); save('Бренд «' + n + '» додано'); }; });
+  box.querySelectorAll('[data-sv]').forEach(function (b) { b.onclick = function () {
+    var i = +b.getAttribute('data-sv'), tr = box.querySelector('tr[data-i="' + i + '"]'), n = tr.querySelector('.bn').value.trim();
+    if (!n) { toast('Назва не може бути порожньою'); return; }
+    BR.list[i] = { name: n, keys: keys(tr.querySelector('.bk').value, n) }; save('Збережено');
+  }; });
+  box.querySelectorAll('[data-dl]').forEach(function (b) { b.onclick = function () {
+    var i = +b.getAttribute('data-dl'); if (!confirm('Видалити бренд «' + BR.list[i].name + '»? Товари залишаться, зникне лише бренд.')) return;
+    BR.list.splice(i, 1); save('Видалено');
+  }; });
+}
+
 function loadSorter() {
   var box = $('native'); box.innerHTML = '<div class="empty">Завантаження товарів…</div>';
   Promise.all([fetch(ENGINE + '/api/site').then(function (r) { if (!r.ok) throw new Error('Не вдалося отримати товари'); return r.json(); }), api('GET', '/api/admin/kv/mainCategories')]).then(function (r) {
