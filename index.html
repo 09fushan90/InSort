@@ -116,6 +116,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .hsearch .in{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;height:54px;padding:0 18px;color:#111;font-size:18px}
 .hsearch input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;color:#111}
 .hbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:54px;border-radius:16px;background:var(--or);color:#171717;font-weight:700;font-size:18px;padding:0 26px}
+.hcnt{color:#fff;font-size:13px;line-height:1;min-height:0;margin:-4px 2px -4px;opacity:.9}.hcnt:empty{display:none}
 .hbtn:hover{background:#ffb13d}
 .stats{display:flex;gap:28px;padding:22px 0 26px;border-top:1px solid #2a2a2a}
 .stats div{flex:1;max-width:210px}.stats b{display:block;font:800 28px/1.1 Inter,sans-serif}.stats span{color:#8d897f;font-size:14px}
@@ -267,7 +268,7 @@ html.winter .topbar .logo::after{left:-5px!important;top:-22px!important;width:5
 html.winter .hero{padding-top:62px}
 html.winter .crumbs{padding-top:60px}
 /* desktop */
-@media(min-width:700px){.now{font-size:21px}.card .pr{padding-right:64px}.tiles{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}.rail .card{flex-basis:260px}.hsearch{flex-direction:row}.hsearch .in{flex:1}.info{grid-template-columns:repeat(4,1fr)}.ads{grid-template-columns:1fr 1fr}.fg{grid-template-columns:1.3fr 1fr 1fr 1fr}.loc{grid-template-columns:1fr 1.3fr}.rail{margin:0;padding:2px 0 8px}}
+@media(min-width:700px){.now{font-size:21px}.card .pr{padding-right:64px}.tiles{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}.rail .card{flex-basis:260px}.hsearch{flex-direction:row;flex-wrap:wrap}.hcnt{order:3;flex-basis:100%;margin:0 2px}.hsearch .in{flex:1}.info{grid-template-columns:repeat(4,1fr)}.ads{grid-template-columns:1fr 1fr}.fg{grid-template-columns:1.3fr 1fr 1fr 1fr}.loc{grid-template-columns:1fr 1.3fr}.rail{margin:0;padding:2px 0 8px}}
 @media(min-width:1000px){.burger{display:none}.nav{display:flex}.dsearch{display:flex}.ibtn.s{display:none}.call{display:block}.grid{grid-template-columns:repeat(4,1fr)}.cl2{display:grid;grid-template-columns:270px 1fr;gap:30px;align-items:start}.cl2 .grid{grid-template-columns:repeat(3,1fr)}.side{display:block;position:sticky;top:84px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px}.ctools .tb.f{display:none}.ctools{grid-template-columns:1fr;max-width:300px;margin-left:auto}.cwrap{display:flex;gap:12px;align-items:center}.crow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.crow .cnt{margin:0}.rail .card{flex-basis:280px}.sheet,.sheetbg{display:none!important}}
 @media(max-width:999px){.hero .stats b{font-size:26px}}
 
@@ -360,7 +361,7 @@ function home(){
   var html='<section class="hero"><div class="wrap"><div class="pill">'+ic('pin',18)+esc(h.kicker||'Ринок «Юність» · Київ')+'</div>'
    +'<h1>'+(h.title?esc(h.title):'Інструмент для дому, <em>саду</em> та роботи')+'</h1>'
    +'<p>'+esc(h.body||'Інструмент, газові балони та обігрівачі. Гарантія 3 роки, самовивіз або доставка по Україні.')+'</p>'
-   +'<form class="hsearch" id="hsf"><label class="in">'+ic('search',22)+'<input id="hq" type="text" placeholder="Шуруповерт Procraft" aria-label="Пошук"></label><a class="hbtn" data-nav href="'+cu()+'">'+esc(h.btn1||'Каталог')+ic('arrow',22)+'</a></form>'
+   +'<form class="hsearch" id="hsf"><label class="in">'+ic('search',22)+'<input id="hq" type="text" placeholder="Шуруповерт Procraft" aria-label="Пошук"></label><div class="hcnt" id="hcnt" aria-live="polite"></div><a class="hbtn" id="hbtn" data-nav data-def="'+esc(h.btn1||'Каталог')+'" href="'+cu()+'">'+esc(h.btn1||'Каталог')+ic('arrow',22)+'</a></form>'
    +'<div class="stats"><div><b>'+Pd.length+'</b><span>'+plural(Pd.length,'товар','товари','товарів')+'</span></div><div><b>'+D.main.length+'</b><span>'+plural(D.main.length,'категорія','категорії','категорій')+'</span></div><div><b>3 роки</b><span>гарантії</span></div></div></div></section><main class="wrap">';
   html+='<section class="sec"><div class="sec-h"><h2>Категорії</h2><a data-nav href="'+cu()+'">Весь каталог '+ic('arrow',20)+'</a></div><div class="tiles">'+D.main.map(function(m){var n=cnt(m);return '<a class="tile" data-nav href="'+cu({cat:m})+'"><span class="ti">'+ic(catIcon(m),28)+'</span><b>'+esc(m)+'</b><span>'+n+' '+plural(n,'товар','товари','товарів')+'</span></a>'}).join('')+'</div></section>';
   function sec(t,l,arr){return arr.length?'<section class="sec"><div class="sec-h"><h2>'+t+'</h2><a data-nav href="'+l+'">Дивитись усі '+ic('arrow',20)+'</a></div><div class="rail">'+arr.map(card).join('')+'</div></section>':''}
@@ -453,6 +454,11 @@ document.addEventListener('change',function(e){
 });
 document.addEventListener('input',function(e){
   var el=e.target;
+  if(el.id==='hq'){var v=el.value.trim(),b=$('#hbtn'),c=$('#hcnt');if(!b||!c)return;
+    if(!v){c.textContent='';b.firstChild.nodeValue=b.getAttribute('data-def');b.setAttribute('href',cu());return}
+    var n=filtered({q:v}).length,m=n%10,m2=n%100,w=(m===1&&m2!==11)?'товар':((m>=2&&m<=4&&(m2<12||m2>14))?'товари':'товарів');
+    c.textContent=n?('Знайдено '+n+' '+w):'Нічого не знайдено';
+    b.firstChild.nodeValue=n?'Дивитися товари':b.getAttribute('data-def');b.setAttribute('href',cu(n?{q:v}:{}));return}
   if(el.id==='cq'){clearTimeout(ft);ft=setTimeout(function(){var q=query();q.q=el.value.trim();delete q.page;history.replaceState(null,'',cu(pass(q)));render(false,true)},350);return}
   var k=el.getAttribute&&el.getAttribute('data-f');if(k==='min'||k==='max'){var inSheet=!!el.closest('#sheet');if(inSheet){setF(pend,k,null,el);shCount()}else{clearTimeout(ft);ft=setTimeout(function(){var F=query();setF(F,k,null,el);delete F.page;go(cu(pass(F)))},600)}}
 });
@@ -545,7 +551,9 @@ var wantFocus=false;
 function render(scroll,keepFocus){
   var Q=query(),isHome=!KEYS.some(function(k){return Q[k]!=null});
   var af=keepFocus&&document.activeElement&&document.activeElement.id==='cq';
+  var keepEl=af?document.activeElement.closest('label'):null;
   $('#app').innerHTML=isHome?home():catalog(Q)+'<main class="wrap">'+loc()+'</main>';
+  if(keepEl){var nl=$('.csearch');if(nl&&nl.parentNode){var ki=keepEl.querySelector('input'),ss=ki.selectionStart,se=ki.selectionEnd;nl.parentNode.replaceChild(keepEl,nl);try{ki.focus({preventScroll:true});ki.setSelectionRange(ss,se)}catch(x){}af=false}}
   var s=$('#sort');if(s)s.onchange=function(){var q=query();q.sort=s.value;delete q.page;go(cu(pass(q)))};
   if(af){var c=$('#cq');c.focus();c.setSelectionRange(c.value.length,c.value.length)}
   if(wantFocus){wantFocus=false;var c2=$('#cq');if(c2)c2.focus()}
